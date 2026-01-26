@@ -1,9 +1,13 @@
+
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
 require('dotenv').config();
 
+// Set EJS as view engine
 const app = express();
+app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, 'views'));
 const PORT = process.env.PORT || 5000;
 
 // Import routes
@@ -17,18 +21,18 @@ app.use(express.urlencoded({ extended: true }));
 // Serve static files
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Route untuk views
+// Route untuk views pakai EJS
 app.get('/login', (req, res) => {
-  res.sendFile(path.join(__dirname, 'views', 'login.html'));
+  res.render('login');
 });
 
 app.get('/register', (req, res) => {
-  res.sendFile(path.join(__dirname, 'views', 'register.html'));
+  res.render('register');
 });
 
 // Route utama
 app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, 'views', 'index.html'));
+  res.render('index');
 });
 
 // API Routes
