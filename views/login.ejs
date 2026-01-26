@@ -35,6 +35,11 @@
             <%= error %>
           </div>
         <% } %>
+        <% if (typeof registered !== 'undefined' && registered) { %>
+          <div class="mb-4 bg-green-100 text-green-700 p-3 rounded-lg text-sm">
+            Registration successful. Please log in with your new account.
+          </div>
+        <% } %>
         <form id="loginForm" action="/api/auth/login" method="POST" class="space-y-5">
           <div>
             <label for="email" class="block text-sm font-medium text-gray-700 mb-2">Email</label>

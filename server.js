@@ -22,13 +22,20 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, 'public')));
 
 // Route untuk views pakai EJS
+const AuthController = require('./controllers/authController');
+
 app.get('/login', (req, res) => {
-  res.render('login');
+  // Pass query params to show registration success or errors
+  res.render('login', { error: req.query.error, registered: req.query.registered });
 });
 
 app.get('/register', (req, res) => {
-  res.render('register');
+  res.render('register', { error: req.query.error });
 });
+
+// Form submission routes (HTML forms)
+app.post('/login', AuthController.login);
+app.post('/register', AuthController.register);
 
 // Route utama
 app.get('/', (req, res) => {

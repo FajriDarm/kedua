@@ -56,6 +56,14 @@ class AuthController {
         password
       });
       
+      // Determine if this request expects HTML (form submission) or JSON (API)
+      const wantsHtml = req.accepts && req.accepts('html') && !req.is('application/json');
+
+      if (wantsHtml) {
+        // Redirect to login page with a query param to show success message
+        return res.redirect('/login?registered=1');
+      }
+
       return res.status(201).json({
         success: true,
         message: 'Register berhasil! Silakan login',
@@ -63,6 +71,10 @@ class AuthController {
       });
     } catch (error) {
       console.error('Register error:', error);
+      const wantsHtml = req.accepts && req.accepts('html') && !req.is('application/json');
+      if (wantsHtml) {
+        return res.redirect('/register?error=' + encodeURIComponent(error.message));
+      }
       return res.status(500).json({
         success: false,
         message: 'Terjadi kesalahan di server',
@@ -121,7 +133,16 @@ class AuthController {
         { expiresIn: '24h' }
       );
       
-      // Return success response
+      // Determine if this is a form login (HTML) or API (JSON)
+      const wantsHtml = req.accepts && req.accepts('html') && !req.is('application/json');
+
+      if (wantsHtml) {
+        // Set httpOnly cookie and redirect to home/dashboard
+        res.cookie('token', token, { httpOnly: true, maxAge: 24 * 60 * 60 * 1000 });
+        return res.redirect('/');
+      }
+
+      // Return success response for API clients
       return res.status(200).json({
         success: true,
         message: 'Login berhasil',
@@ -136,6 +157,10 @@ class AuthController {
       });
     } catch (error) {
       console.error('Login error:', error);
+      const wantsHtml = req.accepts && req.accepts('html') && !req.is('application/json');
+      if (wantsHtml) {
+        return res.redirect('/login?error=' + encodeURIComponent(error.message));
+      }
       return res.status(500).json({
         success: false,
         message: 'Terjadi kesalahan di server',
