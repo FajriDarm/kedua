@@ -1,14 +1,292 @@
-<aside class="w-64 min-h-screen bg-gradient-to-br from-[#1E3A5F] to-[#4CAF50] text-white flex flex-col">
-  <div class="p-6 text-center border-b border-white/10">
-    <h2 class="text-2xl font-bold mb-1">Super Admin</h2>
-    <span class="text-xs opacity-80">Full Control</span>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Super Admin Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    @keyframes slideInRight {
+      from {
+        opacity: 0;
+        transform: translateX(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+    @keyframes shimmer {
+      0% {
+        background-position: -1000px 0;
+      }
+      100% {
+        background-position: 1000px 0;
+      }
+    }
+    .animate-fadeInUp {
+      animation: fadeInUp 0.6s ease-out forwards;
+    }
+    .animate-slideInRight {
+      animation: slideInRight 0.5s ease-out forwards;
+    }
+    .shimmer {
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      background-size: 1000px 100%;
+      animation: shimmer 2s infinite;
+    }
+    .card-hover {
+      transition: all 0.3s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    }
+    .stat-badge {
+      transition: all 0.3s ease;
+    }
+    .stat-badge:hover {
+      transform: scale(1.1);
+    }
+  </style>
+</head>
+<body class="bg-gray-50">
+  <div class="flex min-h-screen">
+    <!-- Sidebar -->
+    <aside class="w-64 min-h-screen bg-gradient-to-br from-[#1E3A5F] to-[#4CAF50] text-white flex flex-col">
+      <div class="p-6 text-center border-b border-white/10">
+        <h2 class="text-2xl font-bold mb-1">Super Admin</h2>
+        <span class="text-xs opacity-80">Full Control</span>
+      </div>
+      <nav class="flex-1 px-4 py-6 space-y-2">
+        <a href="/admin/dashboard" class="block py-2 px-4 rounded-lg bg-white/10 transition">Dashboard</a>
+        <a href="/admin/users" class="block py-2 px-4 rounded-lg hover:bg-white/10 transition">Manajemen User & Role</a>
+        <a href="/admin/komisi" class="block py-2 px-4 rounded-lg hover:bg-white/10 transition">Konfigurasi Komisi & Rules</a>
+        <a href="/admin/approval-batch" class="block py-2 px-4 rounded-lg hover:bg-white/10 transition">Approval Batch Payout</a>
+        <a href="/admin/laporan" class="block py-2 px-4 rounded-lg hover:bg-white/10 transition">Laporan & Monitoring</a>
+        <a href="/admin/log" class="block py-2 px-4 rounded-lg hover:bg-white/10 transition">Log Aktivitas Sistem</a>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-8">
+      <!-- Header -->
+      <div class="mb-8 animate-fadeInUp flex justify-between items-start">
+        <div>
+          <h1 class="text-3xl font-bold text-gray-800 mb-2">Super Admin Dashboard</h1>
+          <p class="text-gray-600">Kontrol penuh sistem affiliate & komisi</p>
+        </div>
+        <div class="flex gap-3">
+          <button class="px-4 py-2 bg-white rounded-lg shadow-md hover:shadow-lg transition flex items-center gap-2">
+            <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+            </svg>
+            <span class="text-sm font-semibold text-gray-700">Settings</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Stats Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <!-- Total Users -->
+        <div class="bg-white rounded-xl shadow-md p-6 card-hover animate-fadeInUp" style="animation-delay: 0.1s">
+          <div class="flex items-center justify-between mb-4">
+            <div class="p-3 bg-gradient-to-br from-[#1E3A5F] to-[#4CAF50] rounded-lg">
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
+              </svg>
+            </div>
+            <div class="stat-badge px-2 py-1 bg-blue-100 text-blue-600 text-xs rounded-full font-semibold">+12 Baru</div>
+          </div>
+          <h3 class="text-gray-500 text-sm mb-1">Total Users</h3>
+          <p class="text-2xl font-bold text-gray-800">1,248</p>
+          <div class="mt-2 flex gap-2 text-xs">
+            <span class="text-green-600">Affiliate: 156</span>
+            <span class="text-blue-600">Sales: 8</span>
+            <span class="text-purple-600">Finance: 5</span>
+          </div>
+        </div>
+
+        <!-- Total Transaksi -->
+        <div class="bg-white rounded-xl shadow-md p-6 card-hover animate-fadeInUp" style="animation-delay: 0.2s">
+          <div class="flex items-center justify-between mb-4">
+            <div class="p-3 bg-gradient-to-br from-blue-400 to-blue-600 rounded-lg">
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+              </svg>
+            </div>
+            <div class="stat-badge px-2 py-1 bg-green-100 text-green-600 text-xs rounded-full font-semibold">+18.5%</div>
+          </div>
+          <h3 class="text-gray-500 text-sm mb-1">Total Transaksi</h3>
+          <p class="text-2xl font-bold text-gray-800">3,842</p>
+          <div class="mt-2 text-xs text-gray-500">Nilai: Rp 1.2B</div>
+        </div>
+
+        <!-- System Health -->
+        <div class="bg-white rounded-xl shadow-md p-6 card-hover animate-fadeInUp" style="animation-delay: 0.3s">
+          <div class="flex items-center justify-between mb-4">
+            <div class="p-3 bg-gradient-to-br from-green-400 to-green-600 rounded-lg">
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+              </svg>
+            </div>
+            <div class="stat-badge px-2 py-1 bg-green-100 text-green-600 text-xs rounded-full font-semibold">Optimal</div>
+          </div>
+          <h3 class="text-gray-500 text-sm mb-1">System Health</h3>
+          <p class="text-2xl font-bold text-gray-800">99.8%</p>
+          <div class="mt-2 text-xs text-gray-500">Uptime: 99.9%</div>
+        </div>
+
+        <!-- Pending Actions -->
+        <div class="bg-white rounded-xl shadow-md p-6 card-hover animate-fadeInUp" style="animation-delay: 0.4s">
+          <div class="flex items-center justify-between mb-4">
+            <div class="p-3 bg-gradient-to-br from-orange-400 to-orange-600 rounded-lg">
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+              </svg>
+            </div>
+            <div class="stat-badge px-2 py-1 bg-orange-100 text-orange-600 text-xs rounded-full font-semibold">Requires Action</div>
+          </div>
+          <h3 class="text-gray-500 text-sm mb-1">Pending Actions</h3>
+          <p class="text-2xl font-bold text-gray-800">23</p>
+          <div class="mt-2 text-xs text-gray-500">Batch Approval: 5</div>
+        </div>
+      </div>
+
+      <!-- Charts and Tables -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+        <!-- System Activity Chart -->
+        <div class="lg:col-span-2 bg-white rounded-xl shadow-md p-6 animate-slideInRight" style="animation-delay: 0.5s">
+          <div class="flex items-center justify-between mb-6">
+            <h2 class="text-xl font-bold text-gray-800">System Activity Overview</h2>
+            <div class="flex gap-2">
+              <button class="px-3 py-1 bg-gradient-to-br from-[#1E3A5F] to-[#4CAF50] text-white rounded-lg text-sm">7 Hari</button>
+              <button class="px-3 py-1 bg-gray-100 text-gray-600 rounded-lg text-sm hover:bg-gray-200">30 Hari</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-4 mb-6">
+            <div class="p-4 bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg">
+              <p class="text-sm text-gray-600 mb-1">Logins Hari Ini</p>
+              <p class="text-2xl font-bold text-blue-600">342</p>
+            </div>
+            <div class="p-4 bg-gradient-to-br from-green-50 to-green-100 rounded-lg">
+              <p class="text-sm text-gray-600 mb-1">Transaksi Baru</p>
+              <p class="text-2xl font-bold text-green-600">89</p>
+            </div>
+            <div class="p-4 bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg">
+              <p class="text-sm text-gray-600 mb-1">API Calls</p>
+              <p class="text-2xl font-bold text-purple-600">12.5K</p>
+            </div>
+          </div>
+          
+          <!-- Mock Chart -->
+          <div class="relative h-48 bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg p-4">
+            <div class="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-2">
+              <div class="flex-1 bg-gradient-to-t from-[#1E3A5F] to-[#4CAF50] rounded-t opacity-70 shimmer" style="height: 60%"></div>
+              <div class="flex-1 bg-gradient-to-t from-[#1E3A5F] to-[#4CAF50] rounded-t opacity-80 shimmer" style="height: 75%; animation-delay: 0.2s"></div>
+              <div class="flex-1 bg-gradient-to-t from-[#1E3A5F] to-[#4CAF50] rounded-t opacity-90 shimmer" style="height: 85%; animation-delay: 0.4s"></div>
+              <div class="flex-1 bg-gradient-to-t from-[#1E3A5F] to-[#4CAF50] rounded-t shimmer" style="height: 95%; animation-delay: 0.6s"></div>
+              <div class="flex-1 bg-gradient-to-t from-[#1E3A5F] to-[#4CAF50] rounded-t opacity-85 shimmer" style="height: 70%; animation-delay: 0.8s"></div>
+              <div class="flex-1 bg-gradient-to-t from-[#1E3A5F] to-[#4CAF50] rounded-t opacity-75 shimmer" style="height: 80%; animation-delay: 1s"></div>
+              <div class="flex-1 bg-gradient-to-t from-[#1E3A5F] to-[#4CAF50] rounded-t shimmer" style="height: 100%; animation-delay: 1.2s"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Activity Log -->
+        <div class="bg-white rounded-xl shadow-md p-6 animate-slideInRight" style="animation-delay: 0.6s">
+          <h2 class="text-xl font-bold text-gray-800 mb-4">Recent Activity Log</h2>
+          <div class="space-y-3 max-h-96 overflow-y-auto">
+            <div class="flex gap-3 p-3 bg-green-50 rounded-lg border-l-4 border-green-500">
+              <div class="w-2 h-2 bg-green-500 rounded-full mt-2"></div>
+              <div class="flex-1">
+                <p class="text-sm font-semibold text-gray-800">User Created</p>
+                <p class="text-xs text-gray-600">Admin created new affiliate user</p>
+                <p class="text-xs text-gray-400 mt-1">2 menit lalu</p>
+              </div>
+            </div>
+            <div class="flex gap-3 p-3 bg-blue-50 rounded-lg border-l-4 border-blue-500">
+              <div class="w-2 h-2 bg-blue-500 rounded-full mt-2"></div>
+              <div class="flex-1">
+                <p class="text-sm font-semibold text-gray-800">Komisi Updated</p>
+                <p class="text-xs text-gray-600">Komisi rules modified for Tahap 2</p>
+                <p class="text-xs text-gray-400 mt-1">15 menit lalu</p>
+              </div>
+            </div>
+            <div class="flex gap-3 p-3 bg-purple-50 rounded-lg border-l-4 border-purple-500">
+              <div class="w-2 h-2 bg-purple-500 rounded-full mt-2"></div>
+              <div class="flex-1">
+                <p class="text-sm font-semibold text-gray-800">Batch Approved</p>
+                <p class="text-xs text-gray-600">45 payouts approved in batch</p>
+                <p class="text-xs text-gray-400 mt-1">1 jam lalu</p>
+              </div>
+            </div>
+            <div class="flex gap-3 p-3 bg-orange-50 rounded-lg border-l-4 border-orange-500">
+              <div class="w-2 h-2 bg-orange-500 rounded-full mt-2"></div>
+              <div class="flex-1">
+                <p class="text-sm font-semibold text-gray-800">Role Changed</p>
+                <p class="text-xs text-gray-600">User role updated: Finance → Admin</p>
+                <p class="text-xs text-gray-400 mt-1">2 jam lalu</p>
+              </div>
+            </div>
+            <div class="flex gap-3 p-3 bg-red-50 rounded-lg border-l-4 border-red-500">
+              <div class="w-2 h-2 bg-red-500 rounded-full mt-2"></div>
+              <div class="flex-1">
+                <p class="text-sm font-semibold text-gray-800">Failed Login</p>
+                <p class="text-xs text-gray-600">Multiple failed login attempts detected</p>
+                <p class="text-xs text-gray-400 mt-1">3 jam lalu</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Access Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="bg-gradient-to-br from-[#1E3A5F] to-[#4CAF50] rounded-xl shadow-md p-6 text-white card-hover animate-fadeInUp" style="animation-delay: 0.7s">
+          <svg class="w-8 h-8 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
+          </svg>
+          <h3 class="font-bold text-lg mb-1">User Management</h3>
+          <p class="text-sm opacity-90">Kelola user & role</p>
+        </div>
+
+        <div class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl shadow-md p-6 text-white card-hover animate-fadeInUp" style="animation-delay: 0.8s">
+          <svg class="w-8 h-8 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+          <h3 class="font-bold text-lg mb-1">Komisi Config</h3>
+          <p class="text-sm opacity-90">Atur rules komisi</p>
+        </div>
+
+        <div class="bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl shadow-md p-6 text-white card-hover animate-fadeInUp" style="animation-delay: 0.9s">
+          <svg class="w-8 h-8 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+          </svg>
+          <h3 class="font-bold text-lg mb-1">Reports</h3>
+          <p class="text-sm opacity-90">Laporan & analytics</p>
+        </div>
+
+        <div class="bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl shadow-md p-6 text-white card-hover animate-fadeInUp" style="animation-delay: 1s">
+          <svg class="w-8 h-8 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+          </svg>
+          <h3 class="font-bold text-lg mb-1">System Logs</h3>
+          <p class="text-sm opacity-90">Monitor aktivitas</p>
+        </div>
+      </div>
+    </main>
   </div>
-  <nav class="flex-1 px-4 py-6 space-y-2">
-    <a href="/admin/dashboard" class="block py-2 px-4 rounded-lg hover:bg-white/10 transition">Dashboard</a>
-    <a href="/admin/users" class="block py-2 px-4 rounded-lg hover:bg-white/10 transition">Manajemen User & Role</a>
-    <a href="/admin/komisi" class="block py-2 px-4 rounded-lg hover:bg-white/10 transition">Konfigurasi Komisi & Rules</a>
-    <a href="/admin/approval-batch" class="block py-2 px-4 rounded-lg hover:bg-white/10 transition">Approval Batch Payout</a>
-    <a href="/admin/laporan" class="block py-2 px-4 rounded-lg hover:bg-white/10 transition">Laporan & Monitoring</a>
-    <a href="/admin/log" class="block py-2 px-4 rounded-lg hover:bg-white/10 transition">Log Aktivitas Sistem</a>
-  </nav>
-</aside>
+</body>
+</html>

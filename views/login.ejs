@@ -254,14 +254,14 @@
           const role = data.user.role;
           let redirectUrl = '/dashboard';
 
-          if (role === 'super-admin' || role === 'admin') {
-            redirectUrl = '/dashboard/superadmin';
+          if (role === 'super_admin' || role === 'admin') {
+            redirectUrl = '/dashboard_admin';
           } else if (role === 'sales') {
-            redirectUrl = '/dashboard/sales';
+            redirectUrl = '/dashboard_sales';
           } else if (role === 'affiliate') {
-            redirectUrl = '/dashboard/affiliate';
+            redirectUrl = '/dashboard_affiliate';
           } else if (role === 'finance') {
-            redirectUrl = '/dashboard/finance';
+            redirectUrl = '/dashboard_finance';
           }
 
           window.location.href = redirectUrl;
