@@ -25,8 +25,40 @@ app.use(express.static(path.join(__dirname, "public")));
 
 // Route untuk views pakai EJS
 const AuthController = require("./controllers/authController");
+const jwt = require("jsonwebtoken");
+const cookieParser = require("cookie-parser");
+app.use(cookieParser());
 
 app.get("/login", (req, res) => {
+  // Jika user sudah login (ada token di cookie), redirect sesuai role ke dashboard masing-masing
+  const token = req.cookies && req.cookies.token;
+  if (token) {
+    try {
+      const decoded = jwt.verify(
+        token,
+        process.env.JWT_SECRET || "your_secret_key_change_this",
+      );
+      const role = decoded.role || "";
+      if (
+        role === "super_admin" ||
+        role === "super-admin" ||
+        role === "admin"
+      ) {
+        return res.redirect("/dashboard_admin");
+      } else if (role === "sales") {
+        return res.redirect("/dashboard_sales");
+      } else if (role === "finance") {
+        return res.redirect("/dashboard_finance");
+      } else if (role === "affiliate") {
+        return res.redirect("/dashboard_affiliate");
+      } else {
+        return res.redirect("/dashboard");
+      }
+    } catch (err) {
+      // Token invalid/expired — lanjutkan render halaman login
+    }
+  }
+
   // Pass query params to show registration success or errors
   res.render("login", {
     error: req.query.error,
@@ -34,14 +66,8 @@ app.get("/login", (req, res) => {
   });
 });
 
-<<<<<<< HEAD
-
-app.get('/register', (req, res) => {
-  res.render('register', { error: req.query.error });
-=======
 app.get("/register", (req, res) => {
   res.render("register", { error: req.query.error });
->>>>>>> 5a6f0d2831c29c4a0fbc0ed25516bdc2daaa9ac8
 });
 
 // Forgot password page
@@ -61,10 +87,7 @@ app.get('/reset-password', (req, res) => {
 
 
 // Form submission routes (HTML forms)
-// Middleware untuk cek token dari cookie dan redirect ke dashboard sesuai role
-const jwt = require("jsonwebtoken");
-const cookieParser = require("cookie-parser");
-app.use(cookieParser());
+// Middleware untuk cek token dari cookie dan redirect ke dashboard sesuai role (cookie parser configured above).
 
 function requireAuth(req, res, next) {
   const token = req.cookies.token;
