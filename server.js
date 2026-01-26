@@ -101,6 +101,8 @@ app.get("/dashboard", requireAuth, (req, res) => {
 });
 
 // Dashboard views
+const DashboardController = require('./controllers/dashboardController');
+
 app.get("/dashboard_admin", requireAuth, (req, res) => {
   res.render("dashboard/dashboard_superadmin");
 });
@@ -110,9 +112,8 @@ app.get("/dashboard_sales", requireAuth, (req, res) => {
 app.get("/dashboard_finance", requireAuth, (req, res) => {
   res.render("dashboard/dashboard_finance");
 });
-app.get("/dashboard_affiliate", requireAuth, (req, res) => {
-  res.render("dashboard/dashboard_affiliate");
-});
+// Affiliate dashboard uses controller to fetch dynamic data
+app.get("/dashboard_affiliate", requireAuth, DashboardController.affiliateDashboard);
 app.get("/dashboard_default", requireAuth, (req, res) => {
   res.render("dashboard/dashboard_default");
 });
