@@ -167,6 +167,15 @@ class AuthController {
       }
 
       // Return success response for API clients
+      // Also set auth cookie so server-side protected pages (dashboard routes) can read it
+      const cookieOptions = {
+        httpOnly: true,
+        maxAge: 24 * 60 * 60 * 1000, // 1 day
+        sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+        secure: process.env.NODE_ENV === 'production',
+      };
+      res.cookie('token', token, cookieOptions);
+
       return res.status(200).json({
         success: true,
         message: "Login berhasil",

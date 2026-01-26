@@ -16,7 +16,7 @@ const authRoutes = require('./routes/auth');
 const forgotPasswordRoutes = require('./routes/forgotPassword');
 
 // Middleware
-app.use(cors());
+app.use(cors({ origin: true, credentials: true }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
