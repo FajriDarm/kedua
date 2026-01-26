@@ -3,17 +3,21 @@ const express = require('express');
 const cors = require('cors');
 const path = require('path');
 require('dotenv').config();
-const forgotPasswordController = require('./controllers/forgotPasswordController');
 
-// Set EJS as view engine
-const app = express();
-app.set("view engine", "ejs");
-app.set("views", path.join(__dirname, "views"));
-const PORT = process.env.PORT || 5000;
-
-// Import routes
 const authRoutes = require('./routes/auth');
 const forgotPasswordRoutes = require('./routes/forgotPassword');
+
+
+const app = express();
+
+// Port
+const PORT = process.env.PORT || 3000;
+
+// Logout route: hapus cookie token dan redirect ke login
+app.post('/logout', (req, res) => {
+  res.clearCookie('token');
+  return res.redirect('/login');
+});
 
 // Middleware
 app.use(cors({ origin: true, credentials: true }));
@@ -23,6 +27,9 @@ app.use(express.urlencoded({ extended: true }));
 // Serve static files
 app.use(express.static(path.join(__dirname, "public")));
 
+// Konfigurasi view engine EJS
+app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, 'views'));
 // Route untuk views pakai EJS
 const AuthController = require("./controllers/authController");
 const jwt = require("jsonwebtoken");

@@ -1,197 +1,75 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Affiliate Dashboard</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    @keyframes fadeInUp {
-      from {
-        opacity: 0;
-        transform: translateY(20px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-    @keyframes pulse {
-      0%, 100% {
-        transform: scale(1);
-      }
-      50% {
-        transform: scale(1.05);
-      }
-    }
-    .animate-fadeInUp {
-      animation: fadeInUp 0.6s ease-out forwards;
-    }
-    .animate-pulse-slow {
-      animation: pulse 3s ease-in-out infinite;
-    }
-    .card-hover {
-      transition: all 0.3s ease;
-    }
-    .card-hover:hover {
-      transform: translateY(-5px);
-      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Affiliate Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .animate-fadeInUp {
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+
+        .animate-pulse-slow {
+            animation: pulse 3s ease-in-out infinite;
+        }
+
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+    </style>
 </head>
+
 <body class="bg-gray-50">
-  <div class="flex min-h-screen">
-    <!-- Sidebar -->
-    <aside class="w-64 min-h-screen bg-gradient-to-br from-[#1E3A5F] to-[#4CAF50] text-white flex flex-col">
-      <div class="p-6 text-center border-b border-white/10">
-        <h2 class="text-2xl font-bold mb-1">Affiliate</h2>
-        <span class="text-xs opacity-80">Komisi & Transaksi</span>
-      </div>
-      <nav class="flex-1 px-4 py-6 space-y-2">
-        <a href="/affiliate/dashboard" class="block py-2 px-4 rounded-lg bg-white/10 transition">Dashboard</a>
-        <a href="/affiliate/komisi" class="block py-2 px-4 rounded-lg hover:bg-white/10 transition">Komisi per Tahap</a>
-        <a href="/affiliate/transaksi" class="block py-2 px-4 rounded-lg hover:bg-white/10 transition">Status Transaksi</a>
-        <a href="/affiliate/withdraw" class="block py-2 px-4 rounded-lg hover:bg-white/10 transition">Ajukan Withdraw</a>
-        <a href="/affiliate/riwayat-withdraw" class="block py-2 px-4 rounded-lg hover:bg-white/10 transition">Riwayat Withdraw</a>
-        <a href="/affiliate/panduan" class="block py-2 px-4 rounded-lg hover:bg-white/10 transition">Panduan & FAQ</a>
-      </nav>  
-    </aside>
-
-    <!-- Main Content -->
-    <main class="flex-1 p-8">
-      <!-- Header -->
-      <div class="mb-8 animate-fadeInUp">
-        <h1 class="text-3xl font-bold text-gray-800 mb-2">Dashboard Affiliate</h1>
-        <p class="text-gray-600">Selamat datang! Pantau performa komisi Anda di sini</p>
-      </div>
-
-      <!-- Stats Cards -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        <!-- Total Komisi -->
-        <div class="bg-white rounded-xl shadow-md p-6 card-hover animate-fadeInUp" style="animation-delay: 0.1s">
-          <div class="flex items-center justify-between mb-4">
-            <div class="p-3 bg-gradient-to-br from-[#1E3A5F] to-[#4CAF50] rounded-lg">
-              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-              </svg>
+    <div class="flex min-h-screen">
+        <!-- Sidebar -->
+        <aside class="w-64 min-h-screen bg-gradient-to-br from-[#1E3A5F] to-[#4CAF50] text-white flex flex-col">
+            <div class="p-6 text-center border-b border-white/10 flex flex-col items-center">
+                <img src="/images/logoputih.png" alt="Logo" class="w-40 h-auto mb-2 mx-auto">
             </div>
-            <span class="text-sm text-green-600 font-semibold">+12.5%</span>
-          </div>
-          <h3 class="text-gray-500 text-sm mb-1">Total Komisi</h3>
-          <p class="text-2xl font-bold text-gray-800">Rp 45.750.000</p>
-        </div>
-
-        <!-- Komisi Pending -->
-        <div class="bg-white rounded-xl shadow-md p-6 card-hover animate-fadeInUp" style="animation-delay: 0.2s">
-          <div class="flex items-center justify-between mb-4">
-            <div class="p-3 bg-gradient-to-br from-orange-400 to-orange-600 rounded-lg">
-              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-              </svg>
-            </div>
-            <span class="text-sm text-orange-600 font-semibold animate-pulse-slow">Menunggu</span>
-          </div>
-          <h3 class="text-gray-500 text-sm mb-1">Komisi Pending</h3>
-          <p class="text-2xl font-bold text-gray-800">Rp 8.500.000</p>
-        </div>
-
-        <!-- Total Transaksi -->
-        <div class="bg-white rounded-xl shadow-md p-6 card-hover animate-fadeInUp" style="animation-delay: 0.3s">
-          <div class="flex items-center justify-between mb-4">
-            <div class="p-3 bg-gradient-to-br from-blue-400 to-blue-600 rounded-lg">
-              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
-              </svg>
-            </div>
-            <span class="text-sm text-blue-600 font-semibold">128 Deal</span>
-          </div>
-          <h3 class="text-gray-500 text-sm mb-1">Total Transaksi</h3>
-          <p class="text-2xl font-bold text-gray-800">Rp 256.000.000</p>
-        </div>
-
-        <!-- Saldo Withdraw -->
-        <div class="bg-white rounded-xl shadow-md p-6 card-hover animate-fadeInUp" style="animation-delay: 0.4s">
-          <div class="flex items-center justify-between mb-4">
-            <div class="p-3 bg-gradient-to-br from-green-400 to-green-600 rounded-lg">
-              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
-              </svg>
-            </div>
-            <span class="text-sm text-green-600 font-semibold">Tersedia</span>
-          </div>
-          <h3 class="text-gray-500 text-sm mb-1">Saldo Withdraw</h3>
-          <p class="text-2xl font-bold text-gray-800">Rp 37.250.000</p>
-        </div>
-      </div>
-
-      <!-- Charts & Tables Section -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <!-- Komisi per Tahap -->
-        <div class="bg-white rounded-xl shadow-md p-6 animate-fadeInUp" style="animation-delay: 0.5s">
-          <h2 class="text-xl font-bold text-gray-800 mb-4">Komisi per Tahap Bulan Ini</h2>
-          <div class="space-y-4">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-3">
-                <div class="w-12 h-12 bg-gradient-to-br from-[#1E3A5F] to-[#4CAF50] rounded-lg flex items-center justify-center text-white font-bold">1</div>
-                <div>
-                  <p class="font-semibold text-gray-800">Tahap 1 - DP</p>
-                  <p class="text-sm text-gray-500">15 transaksi</p>
-                </div>
-              </div>
-              <p class="text-lg font-bold text-[#4CAF50]">Rp 4.500.000</p>
-            </div>
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-3">
-                <div class="w-12 h-12 bg-gradient-to-br from-[#1E3A5F] to-[#4CAF50] rounded-lg flex items-center justify-center text-white font-bold">2</div>
-                <div>
-                  <p class="font-semibold text-gray-800">Tahap 2 - Chat</p>
-                  <p class="text-sm text-gray-500">12 transaksi</p>
-                </div>
-              </div>
-              <p class="text-lg font-bold text-[#4CAF50]">Rp 2.400.000</p>
-            </div>
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-3">
-                <div class="w-12 h-12 bg-gradient-to-br from-[#1E3A5F] to-[#4CAF50] rounded-lg flex items-center justify-center text-white font-bold">3</div>
-                <div>
-                  <p class="font-semibold text-gray-800">Tahap 3 - Pelunasan</p>
-                  <p class="text-sm text-gray-500">8 transaksi</p>
-                </div>
-              </div>
-              <p class="text-lg font-bold text-[#4CAF50]">Rp 1.600.000</p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Transaksi Terbaru -->
-        <div class="bg-white rounded-xl shadow-md p-6 animate-fadeInUp" style="animation-delay: 0.6s">
-          <h2 class="text-xl font-bold text-gray-800 mb-4">Transaksi Terbaru</h2>
-          <div class="space-y-3">
-            <div class="flex items-center justify-between p-3 bg-green-50 rounded-lg border-l-4 border-green-500">
-              <div>
-                <p class="font-semibold text-gray-800">TRX-2024-001</p>
-                <p class="text-sm text-gray-500">DP Approved - 2 jam lalu</p>
-              </div>
-              <span class="px-3 py-1 bg-green-500 text-white text-xs rounded-full font-semibold">Approved</span>
-            </div>
-            <div class="flex items-center justify-between p-3 bg-orange-50 rounded-lg border-l-4 border-orange-500">
-              <div>
-                <p class="font-semibold text-gray-800">TRX-2024-002</p>
-                <p class="text-sm text-gray-500">Chat Pending - 5 jam lalu</p>
-              </div>
-              <span class="px-3 py-1 bg-orange-500 text-white text-xs rounded-full font-semibold">Pending</span>
-            </div>
-            <div class="flex items-center justify-between p-3 bg-blue-50 rounded-lg border-l-4 border-blue-500">
-              <div>
-                <p class="font-semibold text-gray-800">TRX-2024-003</p>
-                <p class="text-sm text-gray-500">Pelunasan Review - 1 hari lalu</p>
-              </div>
-              <span class="px-3 py-1 bg-blue-500 text-white text-xs rounded-full font-semibold">Review</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </main>
-  </div>
+            <nav class="flex-1 px-4 py-6 space-y-2">
+                <a href="/affiliate/dashboard" class="block py-2 px-4 rounded-lg bg-white/10 transition">Dashboard</a>
+                <a href="/affiliate/komisi" class="block py-2 px-4 rounded-lg hover:bg-white/10 transition">Komisi per
+                    Tahap</a>
+                <a href="/affiliate/transaksi" class="block py-2 px-4 rounded-lg hover:bg-white/10 transition">Status
+                    Transaksi</a>
+                <a href="/affiliate/withdraw" class="block py-2 px-4 rounded-lg hover:bg-white/10 transition">Ajukan
+                    Withdraw</a>
+                <a href="/affiliate/riwayat-withdraw"
+                    class="block py-2 px-4 rounded-lg hover:bg-white/10 transition">Riwayat Withdraw</a>
+                <a href="/affiliate/panduan" class="block py-2 px-4 rounded-lg hover:bg-white/10 transition">Panduan &
+                    FAQ</a>
+            </nav>
+        </aside>
 </body>
 </html>
