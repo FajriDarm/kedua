@@ -236,6 +236,7 @@
       try {
         const response = await fetch('/api/auth/login', {
           method: 'POST',
+          credentials: 'include', // needed so browser stores Set-Cookie from server
           headers: {
             'Content-Type': 'application/json',
             'X-CSRF-TOKEN': document.querySelector('input[name="_token"]')?.value || '',

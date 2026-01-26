@@ -16,7 +16,7 @@ const authRoutes = require('./routes/auth');
 const forgotPasswordRoutes = require('./routes/forgotPassword');
 
 // Middleware
-app.use(cors());
+app.use(cors({ origin: true, credentials: true }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -25,8 +25,40 @@ app.use(express.static(path.join(__dirname, "public")));
 
 // Route untuk views pakai EJS
 const AuthController = require("./controllers/authController");
+const jwt = require("jsonwebtoken");
+const cookieParser = require("cookie-parser");
+app.use(cookieParser());
 
 app.get("/login", (req, res) => {
+  // Jika user sudah login (ada token di cookie), redirect sesuai role ke dashboard masing-masing
+  const token = req.cookies && req.cookies.token;
+  if (token) {
+    try {
+      const decoded = jwt.verify(
+        token,
+        process.env.JWT_SECRET || "your_secret_key_change_this",
+      );
+      const role = decoded.role || "";
+      if (
+        role === "super_admin" ||
+        role === "super-admin" ||
+        role === "admin"
+      ) {
+        return res.redirect("/dashboard_admin");
+      } else if (role === "sales") {
+        return res.redirect("/dashboard_sales");
+      } else if (role === "finance") {
+        return res.redirect("/dashboard_finance");
+      } else if (role === "affiliate") {
+        return res.redirect("/dashboard_affiliate");
+      } else {
+        return res.redirect("/dashboard");
+      }
+    } catch (err) {
+      // Token invalid/expired — lanjutkan render halaman login
+    }
+  }
+
   // Pass query params to show registration success or errors
   res.render("login", {
     error: req.query.error,
@@ -34,9 +66,8 @@ app.get("/login", (req, res) => {
   });
 });
 
-
-app.get('/register', (req, res) => {
-  res.render('register', { error: req.query.error });
+app.get("/register", (req, res) => {
+  res.render("register", { error: req.query.error });
 });
 
 // Forgot password page
@@ -56,10 +87,7 @@ app.get('/reset-password', (req, res) => {
 
 
 // Form submission routes (HTML forms)
-// Middleware untuk cek token dari cookie dan redirect ke dashboard sesuai role
-const jwt = require("jsonwebtoken");
-const cookieParser = require("cookie-parser");
-app.use(cookieParser());
+// Middleware untuk cek token dari cookie dan redirect ke dashboard sesuai role (cookie parser configured above).
 
 function requireAuth(req, res, next) {
   const token = req.cookies.token;
@@ -96,6 +124,8 @@ app.get("/dashboard", requireAuth, (req, res) => {
 });
 
 // Dashboard views
+const DashboardController = require('./controllers/dashboardController');
+
 app.get("/dashboard_admin", requireAuth, (req, res) => {
   res.render("dashboard/dashboard_superadmin");
 });
@@ -105,9 +135,8 @@ app.get("/dashboard_sales", requireAuth, (req, res) => {
 app.get("/dashboard_finance", requireAuth, (req, res) => {
   res.render("dashboard/dashboard_finance");
 });
-app.get("/dashboard_affiliate", requireAuth, (req, res) => {
-  res.render("dashboard/dashboard_affiliate");
-});
+// Affiliate dashboard uses controller to fetch dynamic data
+app.get("/dashboard_affiliate", requireAuth, DashboardController.affiliateDashboard);
 app.get("/dashboard_default", requireAuth, (req, res) => {
   res.render("dashboard/dashboard_default");
 });

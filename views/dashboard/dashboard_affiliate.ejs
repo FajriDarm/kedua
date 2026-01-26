@@ -4,19 +4,93 @@
     <h1 class="text-2xl font-bold">Affiliate Dashboard</h1>
     <div class="text-sm text-gray-600">Welcome, Affiliate</div>
   </header>
+  <% if (typeof error !== 'undefined') { %>
+    <div class="mb-4 bg-red-100 text-red-700 p-3 rounded-lg text-sm"><%= error %></div>
+  <% } %>
+
   <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
     <div class="bg-white p-4 rounded shadow">
-      Komisi Hari Ini<br /><strong>Rp 1.250.000</strong>
+      <div class="text-sm text-gray-500">Pending Tahap 1</div>
+      <div class="text-xl font-bold"><%= new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(pending && pending[1] ? pending[1] : 0) %></div>
     </div>
     <div class="bg-white p-4 rounded shadow">
-      Link Aktif<br /><strong>124</strong>
+      <div class="text-sm text-gray-500">Pending Tahap 2</div>
+      <div class="text-xl font-bold"><%= new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(pending && pending[2] ? pending[2] : 0) %></div>
     </div>
     <div class="bg-white p-4 rounded shadow">
-      Withdraw Pending<br /><strong>2</strong>
+      <div class="text-sm text-gray-500">Pending Tahap 3</div>
+      <div class="text-xl font-bold"><%= new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(pending && pending[3] ? pending[3] : 0) %></div>
     </div>
   </section>
+
+  <section class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div class="bg-white p-4 rounded shadow">
+      <h2 class="font-semibold mb-3">Summary</h2>
+      <div class="flex items-center justify-between">
+        <div class="text-sm text-gray-500">Total Pending</div>
+        <div class="font-bold"><%= new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(totalPending || 0) %></div>
+      </div>
+      <div class="flex items-center justify-between mt-2">
+        <div class="text-sm text-gray-500">Ready for Withdraw</div>
+        <div class="font-bold text-green-600"><%= new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(totalReady || 0) %></div>
+      </div>
+    </div>
+
+    <div class="bg-white p-4 rounded shadow">
+      <h2 class="font-semibold mb-3">Withdraw Info</h2>
+      <div class="text-sm">Available for Withdraw: <strong><%= new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(totalReady || 0) %></strong></div>
+      <div class="text-sm mt-2">Minimum Withdraw: <strong>Rp 100.000</strong></div>
+      <div class="text-sm mt-2">Next Payout Date: <strong>28-30 setiap bulan</strong></div>
+    </div>
+  </section>
+
   <section class="mt-6 bg-white p-4 rounded shadow">
-    <h2 class="font-semibold mb-3">Analytics</h2>
-    <p>Grafik demo (frontend chart akan di-render di aplikasi client)</p>
+    <h2 class="font-semibold mb-3">Detail Per Transaksi</h2>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="text-left text-gray-600">
+          <tr>
+            <th class="pb-2">Trx ID</th>
+            <th class="pb-2">Amount</th>
+            <th class="pb-2">Tahap</th>
+            <th class="pb-2">Stage Status</th>
+            <th class="pb-2">Commission Status</th>
+            <th class="pb-2">Tanggal</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (details && details.length > 0) { %>
+            <% details.forEach(d => { %>
+              <tr class="border-t">
+                <td class="py-2"><%= d.transaction_code || d.transaction_id %></td>
+                <td class="py-2"><%= new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(d.amount || 0) %></td>
+                <td class="py-2">Tahap <%= d.stage_number %></td>
+                <td class="py-2"><%= d.stage_status %></td>
+                <td class="py-2"><%= d.commission_status %></td>
+                <td class="py-2"><%= d.commission_created ? new Date(d.commission_created).toLocaleString() : '-' %></td>
+              </tr>
+            <% }) %>
+          <% } else { %>
+            <tr><td colspan="6" class="py-4 text-center text-gray-500">Tidak ada transaksi</td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="mt-6 bg-white p-4 rounded shadow">
+    <h2 class="font-semibold mb-3">Riwayat Withdraw</h2>
+    <% if (withdraws && withdraws.length) { %>
+      <ul class="space-y-2 text-sm">
+        <% withdraws.forEach(w => { %>
+          <li class="flex justify-between">
+            <div><strong><%= w.code %></strong> - <span class="text-gray-600"><%= new Date(w.created_at).toLocaleDateString() %></span></div>
+            <div><%= new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(w.amount || 0) %> - <span class="text-sm"><%= w.status %></span></div>
+          </li>
+        <% }) %>
+      </ul>
+    <% } else { %>
+      <div class="text-sm text-gray-500">Belum ada riwayat withdraw</div>
+    <% } %>
   </section>
 </main>
