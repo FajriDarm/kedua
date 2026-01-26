@@ -1,0 +1,127 @@
+{
+  "client": "Insomnia",
+  "clientVersion": "2023.5.8",
+  "dateExported": "2024-01-24T10:00:00.000Z",
+  "version": 4,
+  "resources": [
+    {
+      "_id": "wrk_1",
+      "parentId": null,
+      "modified": 1705956000000,
+      "created": 1705956000000,
+      "name": "Affillink API",
+      "description": "",
+      "scope": "collection",
+      "_type": "workspace"
+    },
+    {
+      "_id": "env_1",
+      "parentId": "wrk_1",
+      "modified": 1705956000000,
+      "created": 1705956000000,
+      "name": "Development",
+      "data": {
+        "baseUrl": "http://localhost:5000",
+        "token": ""
+      },
+      "_type": "environment"
+    },
+    {
+      "_id": "req_1",
+      "parentId": "fld_1",
+      "modified": 1705956000000,
+      "created": 1705956000000,
+      "name": "Register",
+      "description": "",
+      "method": "POST",
+      "url": "{{ baseUrl }}/api/auth/register",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\"name\": \"John Affiliate\", \"email\": \"john@example.com\", \"password\": \"MySecure123\"}"
+      },
+      "_type": "request"
+    },
+    {
+      "_id": "req_2",
+      "parentId": "fld_1",
+      "modified": 1705956000000,
+      "created": 1705956000000,
+      "name": "Login",
+      "description": "",
+      "method": "POST",
+      "url": "{{ baseUrl }}/api/auth/login",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\"email\": \"john@example.com\", \"password\": \"MySecure123\"}"
+      },
+      "_type": "request"
+    },
+    {
+      "_id": "req_3",
+      "parentId": "fld_1",
+      "modified": 1705956000000,
+      "created": 1705956000000,
+      "name": "Verify Token",
+      "description": "",
+      "method": "GET",
+      "url": "{{ baseUrl }}/api/auth/verify",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{ token }}"
+        }
+      ],
+      "_type": "request"
+    },
+    {
+      "_id": "req_4",
+      "parentId": "fld_1",
+      "modified": 1705956000000,
+      "created": 1705956000000,
+      "name": "Get Current User",
+      "description": "",
+      "method": "GET",
+      "url": "{{ baseUrl }}/api/auth/me",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{ token }}"
+        }
+      ],
+      "_type": "request"
+    },
+    {
+      "_id": "req_5",
+      "parentId": "fld_1",
+      "modified": 1705956000000,
+      "created": 1705956000000,
+      "name": "Health Check",
+      "description": "",
+      "method": "GET",
+      "url": "{{ baseUrl }}/api/health",
+      "headers": [],
+      "_type": "request"
+    },
+    {
+      "_id": "fld_1",
+      "parentId": "wrk_1",
+      "modified": 1705956000000,
+      "created": 1705956000000,
+      "name": "Auth",
+      "description": "",
+      "_type": "request_group"
+    }
+  ]
+}
