@@ -34,14 +34,9 @@ app.get("/login", (req, res) => {
   });
 });
 
-<<<<<<< HEAD
 
 app.get('/register', (req, res) => {
   res.render('register', { error: req.query.error });
-=======
-app.get("/register", (req, res) => {
-  res.render("register", { error: req.query.error });
->>>>>>> 5a6f0d2831c29c4a0fbc0ed25516bdc2daaa9ac8
 });
 
 // Forgot password page
