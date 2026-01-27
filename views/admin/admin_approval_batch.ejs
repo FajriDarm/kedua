@@ -1,0 +1,381 @@
+<%- include('../navbar/navbar') %>
+<%- include('../sidebar/superadmin') %>
+<main class="flex-1 p-8 bg-gray-50 min-h-screen" style="padding-top:6.5rem; margin-left:16rem;">
+  <header class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="text-2xl font-bold">Approval Batch Payout</h1>
+      <p class="text-sm text-gray-600 mt-1">Kelola dan approve batch payout akhir bulan</p>
+    </div>
+    <button onclick="openCreateBatchModal()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg flex items-center gap-2">
+      <i class="fas fa-plus"></i>
+      Buat Batch Baru
+    </button>
+  </header>
+
+  <% if (typeof error !== 'undefined' && error) { %>
+    <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+      <%= error %>
+    </div>
+  <% } %>
+
+  <!-- Statistics Cards -->
+  <section class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+    <div class="bg-white p-4 rounded shadow border-l-4 border-blue-500">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm text-gray-600">Total Batches</p>
+          <p class="text-2xl font-bold"><%= typeof stats !== 'undefined' && stats.total_batches ? stats.total_batches.toLocaleString() : '0' %></p>
+        </div>
+        <div class="text-3xl">📦</div>
+      </div>
+    </div>
+    <div class="bg-white p-4 rounded shadow border-l-4 border-yellow-500">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm text-gray-600">Draft</p>
+          <p class="text-2xl font-bold"><%= typeof stats !== 'undefined' && stats.draft ? stats.draft.toLocaleString() : '0' %></p>
+        </div>
+        <div class="text-3xl">📝</div>
+      </div>
+    </div>
+    <div class="bg-white p-4 rounded shadow border-l-4 border-orange-500">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm text-gray-600">Processing</p>
+          <p class="text-2xl font-bold"><%= typeof stats !== 'undefined' && stats.processing ? stats.processing.toLocaleString() : '0' %></p>
+        </div>
+        <div class="text-3xl">⏳</div>
+      </div>
+    </div>
+    <div class="bg-white p-4 rounded shadow border-l-4 border-green-500">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm text-gray-600">Completed</p>
+          <p class="text-2xl font-bold"><%= typeof stats !== 'undefined' && stats.completed ? stats.completed.toLocaleString() : '0' %></p>
+        </div>
+        <div class="text-3xl">✅</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Ready for Payout Section -->
+  <section class="bg-white rounded shadow mb-6">
+    <div class="p-4 border-b border-gray-200 flex items-center justify-between">
+      <div>
+        <h2 class="text-lg font-semibold">Siap untuk Payout</h2>
+        <p class="text-sm text-gray-600">Komisi yang siap dicairkan ke affiliate</p>
+      </div>
+      <div class="text-right">
+        <p class="text-2xl font-bold text-green-600">Rp <%= typeof totalReady !== 'undefined' && totalReady.total_amount ? totalReady.total_amount.toLocaleString('id-ID') : '0' %></p>
+        <p class="text-sm text-gray-600"><%= typeof totalReady !== 'undefined' && totalReady.total_affiliates ? totalReady.total_affiliates : '0' %> Affiliates</p>
+      </div>
+    </div>
+    <div class="overflow-x-auto max-h-64">
+      <table class="w-full">
+        <thead class="bg-gray-50 sticky top-0">
+          <tr>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Affiliate</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Email</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Total Amount</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Bank</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200">
+          <% if (typeof readyCommissions !== 'undefined' && readyCommissions.length > 0) { %>
+            <% readyCommissions.forEach(commission => { %>
+              <tr class="hover:bg-gray-50">
+                <td class="px-6 py-4 text-sm font-medium text-gray-900"><%= commission.affiliate_name %></td>
+                <td class="px-6 py-4 text-sm text-gray-500"><%= commission.affiliate_email %></td>
+                <td class="px-6 py-4 text-sm font-semibold text-green-600">Rp <%= commission.total_amount.toLocaleString('id-ID') %></td>
+                <td class="px-6 py-4 text-sm text-gray-500">
+                  <%= commission.bank_name || '-' %> - <%= commission.bank_account || '-' %>
+                </td>
+              </tr>
+            <% }) %>
+          <% } else { %>
+            <tr>
+              <td colspan="4" class="px-6 py-4 text-center text-gray-500">
+                Tidak ada komisi yang siap untuk payout
+              </td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Payout Batches -->
+  <section class="bg-white rounded shadow">
+    <div class="p-4 border-b border-gray-200">
+      <h2 class="text-lg font-semibold">Riwayat Batch Payout</h2>
+      <p class="text-sm text-gray-600">Daftar batch payout yang pernah dibuat</p>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full">
+        <thead class="bg-gray-50">
+          <tr>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Batch Code</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Periode</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Total Amount</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Affiliates</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Finance</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200">
+          <% if (typeof batches !== 'undefined' && batches.length > 0) { %>
+            <% batches.forEach(batch => { %>
+              <tr class="hover:bg-gray-50">
+                <td class="px-6 py-4">
+                  <span class="text-sm font-mono font-medium text-gray-900"><%= batch.batch_code %></span>
+                </td>
+                <td class="px-6 py-4 text-sm text-gray-900">
+                  <%= batch.month %>/<%= batch.year %>
+                </td>
+                <td class="px-6 py-4 text-sm font-semibold text-green-600">
+                  Rp <%= batch.total_amount.toLocaleString('id-ID') %>
+                </td>
+                <td class="px-6 py-4 text-sm text-gray-900">
+                  <%= batch.total_affiliates %>
+                </td>
+                <td class="px-6 py-4">
+                  <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full 
+                    <%= batch.status === 'completed' ? 'bg-green-100 text-green-800' : 
+                        batch.status === 'processing' ? 'bg-blue-100 text-blue-800' :
+                        batch.status === 'draft' ? 'bg-yellow-100 text-yellow-800' :
+                        'bg-red-100 text-red-800' %>">
+                    <%= batch.status %>
+                  </span>
+                </td>
+                <td class="px-6 py-4 text-sm text-gray-500">
+                  <%= batch.finance_name || '-' %>
+                </td>
+                <td class="px-6 py-4 text-sm">
+                  <div class="flex gap-2">
+                    <button onclick="viewBatch(<%= batch.id %>)" class="text-blue-600 hover:text-blue-900" title="View Details">
+                      <i class="fas fa-eye"></i>
+                    </button>
+                    <% if (batch.status === 'draft') { %>
+                      <button onclick="processBatch(<%= batch.id %>)" class="text-orange-600 hover:text-orange-900" title="Process">
+                        <i class="fas fa-play"></i>
+                      </button>
+                      <button onclick="cancelBatch(<%= batch.id %>, '<%= batch.batch_code %>')" class="text-red-600 hover:text-red-900" title="Cancel">
+                        <i class="fas fa-times"></i>
+                      </button>
+                    <% } else if (batch.status === 'processing') { %>
+                      <button onclick="approveBatch(<%= batch.id %>, '<%= batch.batch_code %>')" class="text-green-600 hover:text-green-900" title="Approve">
+                        <i class="fas fa-check"></i>
+                      </button>
+                    <% } %>
+                  </div>
+                </td>
+              </tr>
+            <% }) %>
+          <% } else { %>
+            <tr>
+              <td colspan="7" class="px-6 py-4 text-center text-gray-500">
+                Belum ada batch payout. Klik "Buat Batch Baru" untuk membuat.
+              </td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<!-- Create Batch Modal -->
+<div id="createBatchModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden items-center justify-center z-50">
+  <div class="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
+    <div class="p-6 border-b border-gray-200">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-semibold">Buat Batch Payout Baru</h3>
+        <button onclick="closeModal('createBatchModal')" class="text-gray-400 hover:text-gray-600">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+    </div>
+    <form id="createBatchForm" onsubmit="createBatch(event)" class="p-6">
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Bulan *</label>
+          <select id="batchMonth" required class="w-full border border-gray-300 rounded-lg px-3 py-2">
+            <option value="1">Januari</option>
+            <option value="2">Februari</option>
+            <option value="3">Maret</option>
+            <option value="4">April</option>
+            <option value="5">Mei</option>
+            <option value="6">Juni</option>
+            <option value="7">Juli</option>
+            <option value="8">Agustus</option>
+            <option value="9">September</option>
+            <option value="10">Oktober</option>
+            <option value="11">November</option>
+            <option value="12">Desember</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Tahun *</label>
+          <input type="number" id="batchYear" required min="2020" max="2030" value="<%= new Date().getFullYear() %>" class="w-full border border-gray-300 rounded-lg px-3 py-2">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Finance PIC *</label>
+          <select id="financeId" required class="w-full border border-gray-300 rounded-lg px-3 py-2">
+            <option value="">Pilih Finance</option>
+            <!-- Load finance users dynamically -->
+          </select>
+        </div>
+      </div>
+      <div class="mt-6 flex justify-end gap-3">
+        <button type="button" onclick="closeModal('createBatchModal')" class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+          Cancel
+        </button>
+        <button type="submit" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
+          Create Batch
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function openModal(modalId) {
+  document.getElementById(modalId).classList.remove('hidden');
+  document.getElementById(modalId).classList.add('flex');
+}
+
+function closeModal(modalId) {
+  document.getElementById(modalId).classList.add('hidden');
+  document.getElementById(modalId).classList.remove('flex');
+}
+
+function openCreateBatchModal() {
+  // Set current month by default
+  const currentMonth = new Date().getMonth() + 1;
+  document.getElementById('batchMonth').value = currentMonth;
+  
+  // Load finance users
+  fetch('/api/admin/users/role/finance')
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        const select = document.getElementById('financeId');
+        select.innerHTML = '<option value="">Pilih Finance</option>';
+        data.users.forEach(user => {
+          select.innerHTML += `<option value="${user.id}">${user.name}</option>`;
+        });
+      }
+    })
+    .catch(error => console.error('Error:', error));
+  
+  openModal('createBatchModal');
+}
+
+function createBatch(event) {
+  event.preventDefault();
+  
+  const batchData = {
+    month: document.getElementById('batchMonth').value,
+    year: document.getElementById('batchYear').value,
+    finance_id: document.getElementById('financeId').value
+  };
+  
+  fetch('/api/admin/payout-batches', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(batchData)
+  })
+  .then(response => response.json())
+  .then(data => {
+    if (data.success) {
+      alert(data.message + `\nTotal: Rp ${data.totalAmount.toLocaleString('id-ID')}\nAffiliates: ${data.totalAffiliates}`);
+      closeModal('createBatchModal');
+      location.reload();
+    } else {
+      alert('Error: ' + data.error);
+    }
+  })
+  .catch(error => {
+    console.error('Error:', error);
+    alert('Terjadi kesalahan');
+  });
+}
+
+function viewBatch(batchId) {
+  fetch(`/api/admin/payout-batches/${batchId}`)
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        alert(`Batch: ${data.batch.batch_code}\nTotal: Rp ${data.batch.total_amount.toLocaleString('id-ID')}\nAffiliates: ${data.batch.total_affiliates}\nStatus: ${data.batch.status}`);
+      }
+    })
+    .catch(error => console.error('Error:', error));
+}
+
+function processBatch(batchId) {
+  if (confirm('Proses batch ini? Status akan berubah menjadi "processing".')) {
+    fetch(`/api/admin/payout-batches/${batchId}/process`, {
+      method: 'POST'
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        alert(data.message);
+        location.reload();
+      } else {
+        alert('Error: ' + data.error);
+      }
+    })
+    .catch(error => console.error('Error:', error));
+  }
+}
+
+function approveBatch(batchId, batchCode) {
+  if (confirm(`Approve batch payout "${batchCode}"?\n\nIni akan:\n1. Menyelesaikan batch\n2. Update status withdraw requests\n3. Update komisi menjadi PAID`)) {
+    fetch(`/api/admin/payout-batches/${batchId}/approve`, {
+      method: 'POST'
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        alert(data.message);
+        location.reload();
+      } else {
+        alert('Error: ' + data.error);
+      }
+    })
+    .catch(error => console.error('Error:', error));
+  }
+}
+
+function cancelBatch(batchId, batchCode) {
+  if (confirm(`Batalkan batch "${batchCode}"?`)) {
+    fetch(`/api/admin/payout-batches/${batchId}/cancel`, {
+      method: 'POST'
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        alert(data.message);
+        location.reload();
+      } else {
+        alert('Error: ' + data.error);
+      }
+    })
+    .catch(error => console.error('Error:', error));
+  }
+}
+
+// Set active menu
+document.addEventListener('DOMContentLoaded', function() {
+  const navItems = document.querySelectorAll('.nav-item');
+  navItems.forEach(item => {
+    if (item.dataset.page === 'approval-batch') {
+      item.classList.add('active');
+    } else {
+      item.classList.remove('active');
+    }
+  });
+});
+</script>

@@ -86,47 +86,47 @@
 
 <body>
     <!-- Sidebar -->
-    <aside class="sidebar w-64 h-screen flex flex-col" style="padding-top:6rem;">
+    <aside class="sidebar w-64 h-screen flex flex-col fixed top-0 left-0 z-40" style="padding-top:6rem;">
         <!-- Navigation -->
         <nav class="flex-1 p-6 overflow-y-auto">
             <div class="space-y-1">
                 <!-- Dashboard -->
-                <a href="/admin/dashboard" class="nav-item active flex items-center gap-3 p-3">
+                <a href="/dashboard_admin" class="nav-item flex items-center gap-3 p-3" data-page="dashboard">
                     <div class="nav-icon">
                         <i class="fas fa-tachometer-alt"></i>
                     </div>
                     <span class="nav-text">Dashboard</span>
                 </a>
                 <!-- Manajemen User & Role -->
-                <a href="/admin/users" class="nav-item flex items-center gap-3 p-3">
+                <a href="/admin/users" class="nav-item flex items-center gap-3 p-3" data-page="users">
                     <div class="nav-icon">
                         <i class="fas fa-users-cog"></i>
                     </div>
                     <span class="nav-text">Manajemen User & Role</span>
                 </a>
                 <!-- Konfigurasi Komisi & Rules -->
-                <a href="/admin/komisi" class="nav-item flex items-center gap-3 p-3">
+                <a href="/admin/komisi" class="nav-item flex items-center gap-3 p-3" data-page="komisi">
                     <div class="nav-icon">
                         <i class="fas fa-cogs"></i>
                     </div>
                     <span class="nav-text">Konfigurasi Komisi & Rules</span>
                 </a>
                 <!-- Approval Batch Payout -->
-                <a href="/admin/approval-batch" class="nav-item flex items-center gap-3 p-3">
+                <a href="/admin/approval-batch" class="nav-item flex items-center gap-3 p-3" data-page="approval-batch">
                     <div class="nav-icon">
                         <i class="fas fa-check-double"></i>
                     </div>
                     <span class="nav-text">Approval Batch Payout</span>
                 </a>
                 <!-- Laporan & Monitoring -->
-                <a href="/admin/laporan" class="nav-item flex items-center gap-3 p-3">
+                <a href="/admin/laporan" class="nav-item flex items-center gap-3 p-3" data-page="laporan">
                     <div class="nav-icon">
                         <i class="fas fa-file-alt"></i>
                     </div>
                     <span class="nav-text">Laporan & Monitoring</span>
                 </a>
                 <!-- Log Aktivitas Sistem -->
-                <a href="/admin/log" class="nav-item flex items-center gap-3 p-3">
+                <a href="/admin/log" class="nav-item flex items-center gap-3 p-3" data-page="log">
                     <div class="nav-icon">
                         <i class="fas fa-clipboard-list"></i>
                     </div>
@@ -142,18 +142,25 @@
         </div>
     </aside>
     <script>
-        // Add click interaction to nav items
-        document.querySelectorAll('.nav-item').forEach(item => {
-            item.addEventListener('click', function (e) {
-                e.preventDefault();
-                // Remove active class from all items
-                document.querySelectorAll('.nav-item').forEach(i => {
-                    i.classList.remove('active');
+        // Highlight active menu based on current path
+        (function() {
+            const currentPath = window.location.pathname.replace(/\/$/, '');
+            document.querySelectorAll('.nav-item').forEach(item => {
+                const href = item.getAttribute('href');
+                // Mark active if href equals current path
+                if (href && href.replace(/\/$/, '') === currentPath) {
+                    item.classList.add('active');
+                }
+
+                // Add click interaction: keep visuals then follow link (no preventDefault)
+                item.addEventListener('click', function () {
+                    // Add active class immediately for visual feedback
+                    document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+                    this.classList.add('active');
+                    // Let the link navigate normally
                 });
-                // Add active class to clicked item
-                this.classList.add('active');
             });
-        });
+        })();
     </script>
 </body>
 </html>

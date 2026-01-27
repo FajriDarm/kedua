@@ -1,23 +1,287 @@
+
+<body class="flex bg-gray-100 min-h-screen">
+    <!-- Sidebar -->
 <%- include('../navbar/navbar') %>
 <%- include('../sidebar/superadmin') %>
-<main class="flex-1 p-8 bg-gray-50 min-h-screen" style="padding-top:5.5rem; margin-left:16rem;">
+<main class="flex-1 p-6 bg-gray-50 min-h-screen" style="margin-left: 16rem; padding-top: 7rem;">
   <header class="flex items-center justify-between mb-6">
-    <h1 class="text-2xl font-bold">Super Admin Dashboard</h1>
-    <div class="text-sm text-gray-600">System Control Panel</div>
+    <div>
+      <h1 class="text-2xl font-bold">Super Admin Dashboard</h1>
+      <p class="text-sm text-gray-600 mt-1">System Control Panel</p>
+    </div>
+    <div class="text-sm text-gray-600" id="currentTime"></div>
   </header>
-  <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
-    <div class="bg-white p-4 rounded shadow">
-      Total Users<br /><strong>3,421</strong>
+
+  <% if (typeof error !== 'undefined') { %>
+    <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+      <%= error %>
     </div>
-    <div class="bg-white p-4 rounded shadow">
-      Active Sessions<br /><strong>124</strong>
+  <% } %>
+
+  <!-- Alerts Section -->
+  <% if (alerts && alerts.length > 0) { %>
+    <section class="mb-6">
+      <% alerts.forEach(alert => { %>
+        <div class="mb-2 px-4 py-3 rounded <%= alert.type === 'warning' ? 'bg-yellow-100 border border-yellow-400 text-yellow-700' : 'bg-blue-100 border border-blue-400 text-blue-700' %>">
+          <strong><%= alert.type === 'warning' ? '⚠️' : 'ℹ️' %> Alert:</strong> <%= alert.message %>
+        </div>
+      <% }) %>
+    </section>
+  <% } %>
+
+  <!-- Stats Cards -->
+  <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <!-- Total Users -->
+    <div class="bg-white p-4 rounded-lg shadow-md border-l-4 border-blue-500 hover:shadow-lg transition-shadow">
+      <div class="flex items-center justify-between">
+        <div class="flex-1">
+          <p class="text-sm text-gray-600 mb-1">Total Users</p>
+          <p class="text-2xl font-bold text-gray-800"><%= typeof users !== 'undefined' && users.total ? users.total.toLocaleString() : '0' %></p>
+          <p class="text-xs text-gray-500 mt-1">
+            <%= typeof users !== 'undefined' && users.activeAffiliates ? users.activeAffiliates + ' Affiliates' : '0 Affiliates' %>
+          </p>
+        </div>
+        <div class="text-4xl">👥</div>
+      </div>
     </div>
-    <div class="bg-white p-4 rounded shadow">
-      System Alerts<br /><strong>1</strong>
+
+    <!-- Total Transactions -->
+    <div class="bg-white p-4 rounded-lg shadow-md border-l-4 border-green-500 hover:shadow-lg transition-shadow">
+      <div class="flex items-center justify-between">
+        <div class="flex-1">
+          <p class="text-sm text-gray-600 mb-1">Total Transaksi</p>
+          <p class="text-2xl font-bold text-gray-800"><%= typeof transactions !== 'undefined' && transactions.total ? transactions.total.toLocaleString() : '0' %></p>
+          <p class="text-xs text-gray-500 mt-1">
+            <%= typeof transactions !== 'undefined' && transactions.completed ? transactions.completed + ' Completed' : '0 Completed' %>
+          </p>
+        </div>
+        <div class="text-4xl">💰</div>
+      </div>
+    </div>
+
+    <!-- Total Revenue -->
+    <div class="bg-white p-4 rounded-lg shadow-md border-l-4 border-purple-500 hover:shadow-lg transition-shadow">
+      <div class="flex items-center justify-between">
+        <div class="flex-1">
+          <p class="text-sm text-gray-600 mb-1">Total Revenue</p>
+          <p class="text-2xl font-bold text-gray-800">Rp <%= typeof stats !== 'undefined' && stats.totalRevenue ? stats.totalRevenue.toLocaleString('id-ID') : '0' %></p>
+          <p class="text-xs text-gray-500 mt-1">
+            Conversion: <%= typeof stats !== 'undefined' && stats.conversionRate ? stats.conversionRate + '%' : '0%' %>
+          </p>
+        </div>
+        <div class="text-4xl">📈</div>
+      </div>
+    </div>
+
+    <!-- Pending Payout -->
+    <div class="bg-white p-4 rounded-lg shadow-md border-l-4 border-orange-500 hover:shadow-lg transition-shadow">
+      <div class="flex items-center justify-between">
+        <div class="flex-1">
+          <p class="text-sm text-gray-600 mb-1">Pending Payout</p>
+          <p class="text-2xl font-bold text-gray-800">Rp <%= typeof payouts !== 'undefined' && payouts.pendingAmount ? payouts.pendingAmount.toLocaleString('id-ID') : '0' %></p>
+          <p class="text-xs text-gray-500 mt-1">
+            <%= typeof commissions !== 'undefined' && commissions.readyForWithdraw ? commissions.readyForWithdraw + ' Ready' : '0 Ready' %>
+          </p>
+        </div>
+        <div class="text-4xl">💸</div>
+      </div>
     </div>
   </section>
-  <section class="mt-6 bg-white p-4 rounded shadow">
-    <h2 class="font-semibold mb-3">System Analytics</h2>
-    <p>Grafik demo untuk system metrics</p>
+
+  <!-- Users by Role & Commission Stats -->
+  <section class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+    <!-- Users by Role -->
+    <div class="bg-white p-5 rounded-lg shadow-md">
+      <h2 class="font-semibold mb-4 text-lg text-gray-800">Users by Role</h2>
+      <% if (typeof users !== 'undefined' && users.byRole && users.byRole.length > 0) { %>
+        <div class="space-y-3">
+          <% users.byRole.forEach(role => { %>
+            <div class="flex items-center justify-between p-2 hover:bg-gray-50 rounded transition-colors">
+              <span class="text-gray-700 font-medium"><%= role.display_name %></span>
+              <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-semibold">
+                <%= role.total || 0 %>
+              </span>
+            </div>
+          <% }) %>
+        </div>
+      <% } else { %>
+        <div class="text-center py-8">
+          <p class="text-gray-400 text-sm">Tidak ada data tersedia</p>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- Commission Status -->
+    <div class="bg-white p-5 rounded-lg shadow-md">
+      <h2 class="font-semibold mb-4 text-lg text-gray-800">Status Komisi</h2>
+      <% if (typeof commissions !== 'undefined') { %>
+        <div class="space-y-3">
+          <div class="flex items-center justify-between p-2 hover:bg-gray-50 rounded transition-colors">
+            <span class="text-gray-700 font-medium">Total Komisi</span>
+            <span class="bg-gray-100 text-gray-800 px-3 py-1 rounded-full text-sm font-semibold">
+              <%= commissions.total || 0 %>
+            </span>
+          </div>
+          <div class="flex items-center justify-between p-2 hover:bg-gray-50 rounded transition-colors">
+            <span class="text-gray-700 font-medium">Siap Withdraw</span>
+            <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-semibold">
+              <%= commissions.readyForWithdraw || 0 %>
+            </span>
+          </div>
+          <div class="flex items-center justify-between p-2 hover:bg-gray-50 rounded transition-colors">
+            <span class="text-gray-700 font-medium">Dalam Review</span>
+            <span class="bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full text-sm font-semibold">
+              <%= commissions.inReview || 0 %>
+            </span>
+          </div>
+          <div class="flex items-center justify-between p-2 hover:bg-gray-50 rounded transition-colors">
+            <span class="text-gray-700 font-medium">Sudah Dibayar</span>
+            <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-semibold">
+              <%= commissions.paid || 0 %>
+            </span>
+          </div>
+        </div>
+      <% } else { %>
+        <div class="text-center py-8">
+          <p class="text-gray-400 text-sm">Tidak ada data tersedia</p>
+        </div>
+      <% } %>
+    </div>
   </section>
+
+  <!-- Transaction Status -->
+  <section class="bg-white p-5 rounded-lg shadow-md mb-6">
+    <h2 class="font-semibold mb-4 text-lg text-gray-800">Status Transaksi</h2>
+    <% if (typeof transactions !== 'undefined') { %>
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+        <div class="text-center p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
+          <p class="text-3xl font-bold text-gray-800"><%= transactions.total || 0 %></p>
+          <p class="text-xs text-gray-600 mt-1 font-medium">Total</p>
+        </div>
+        <div class="text-center p-4 bg-yellow-50 rounded-lg hover:bg-yellow-100 transition-colors">
+          <p class="text-3xl font-bold text-yellow-700"><%= transactions.pending || 0 %></p>
+          <p class="text-xs text-gray-600 mt-1 font-medium">Pending</p>
+        </div>
+        <div class="text-center p-4 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors">
+          <p class="text-3xl font-bold text-blue-700"><%= transactions.dpPaid || 0 %></p>
+          <p class="text-xs text-gray-600 mt-1 font-medium">DP Paid</p>
+        </div>
+        <div class="text-center p-4 bg-purple-50 rounded-lg hover:bg-purple-100 transition-colors">
+          <p class="text-3xl font-bold text-purple-700"><%= transactions.shipped || 0 %></p>
+          <p class="text-xs text-gray-600 mt-1 font-medium">Shipped</p>
+        </div>
+        <div class="text-center p-4 bg-green-50 rounded-lg hover:bg-green-100 transition-colors">
+          <p class="text-3xl font-bold text-green-700"><%= transactions.completed || 0 %></p>
+          <p class="text-xs text-gray-600 mt-1 font-medium">Completed</p>
+        </div>
+      </div>
+    <% } else { %>
+      <div class="text-center py-8">
+        <p class="text-gray-400 text-sm">Tidak ada data tersedia</p>
+      </div>
+    <% } %>
+  </section>
+
+  <!-- Recent Transactions & Pending Reviews -->
+  <section class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+    <!-- Recent Transactions -->
+    <div class="bg-white p-5 rounded-lg shadow-md">
+      <h2 class="font-semibold mb-4 text-lg text-gray-800">Transaksi Terbaru</h2>
+      <% if (typeof recentTransactions !== 'undefined' && recentTransactions.length > 0) { %>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="bg-gray-50">
+              <tr>
+                <th class="px-3 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Kode</th>
+                <th class="px-3 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Customer</th>
+                <th class="px-3 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Affiliate</th>
+                <th class="px-3 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Status</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200">
+              <% recentTransactions.forEach(trx => { %>
+                <tr class="hover:bg-gray-50 transition-colors">
+                  <td class="px-3 py-3 font-mono text-xs text-gray-800"><%= trx.transaction_code %></td>
+                  <td class="px-3 py-3 text-gray-700"><%= trx.customer_name %></td>
+                  <td class="px-3 py-3 text-gray-700"><%= trx.affiliate_name || '-' %></td>
+                  <td class="px-3 py-3">
+                    <span class="px-2 py-1 rounded text-xs font-semibold
+                      <%= trx.status === 'completed' ? 'bg-green-100 text-green-800' : 
+                          trx.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
+                          trx.status === 'dp_paid' ? 'bg-blue-100 text-blue-800' :
+                          trx.status === 'shipped' ? 'bg-purple-100 text-purple-800' :
+                          'bg-gray-100 text-gray-800' %>">
+                      <%= trx.status %>
+                    </span>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <div class="text-center py-8">
+          <div class="text-5xl mb-3">📦</div>
+          <p class="text-gray-400 text-sm">Belum ada transaksi</p>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- Pending Reviews -->
+    <div class="bg-white p-5 rounded-lg shadow-md">
+      <h2 class="font-semibold mb-4 text-lg text-gray-800">Komisi Pending Review</h2>
+      <% if (typeof pendingReviews !== 'undefined' && pendingReviews.length > 0) { %>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="bg-gray-50">
+              <tr>
+                <th class="px-3 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Kode</th>
+                <th class="px-3 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Affiliate</th>
+                <th class="px-3 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Tahap</th>
+                <th class="px-3 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Jumlah</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200">
+              <% pendingReviews.forEach(review => { %>
+                <tr class="hover:bg-gray-50 transition-colors">
+                  <td class="px-3 py-3 font-mono text-xs text-gray-800"><%= review.transaction_code %></td>
+                  <td class="px-3 py-3 text-gray-700"><%= review.affiliate_name %></td>
+                  <td class="px-3 py-3">
+                    <span class="px-2 py-1 rounded text-xs font-semibold bg-blue-100 text-blue-800">
+                      Tahap <%= review.stage_number %>
+                    </span>
+                  </td>
+                  <td class="px-3 py-3 font-semibold text-gray-800">Rp <%= review.amount.toLocaleString('id-ID') %></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <div class="text-center py-8">
+          <div class="text-5xl mb-3">✅</div>
+          <p class="text-gray-400 text-sm">Tidak ada komisi pending review</p>
+        </div>
+      <% } %>
+    </div>
+  </section>
+  </body>
 </main>
+
+<script>
+  // Update current time
+  function updateTime() {
+    const now = new Date();
+    const options = { 
+      weekday: 'long', 
+      year: 'numeric', 
+      month: 'long', 
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    };
+    document.getElementById('currentTime').textContent = now.toLocaleDateString('id-ID', options);
+  }
+  updateTime();
+  setInterval(updateTime, 60000);
+</script>

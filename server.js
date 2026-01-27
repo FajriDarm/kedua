@@ -138,11 +138,20 @@ app.get("/dashboard", requireAuth, (req, res) => {
 
 // Dashboard views
 const DashboardController = require("./controllers/dashboardController");
+const AdminController = require("./controllers/adminController");
+const KomisiController = require("./controllers/komisiController");
+const ApprovalController = require("./controllers/approvalController");
+const {
+  ReportController,
+  LogController,
+} = require("./controllers/reportController");
 const affiliateRoutes = require("./routes/affiliate");
 
-app.get("/dashboard_admin", requireAuth, (req, res) => {
-  res.render("dashboard/dashboard_superadmin");
-});
+app.get(
+  "/dashboard_admin",
+  requireAuth,
+  DashboardController.superAdminDashboard,
+);
 app.get("/dashboard_sales", requireAuth, (req, res) => {
   res.render("dashboard/dashboard_sales");
 });
@@ -255,6 +264,122 @@ app.get("/", (req, res) => {
 // API Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/forgot", forgotPasswordRoutes);
+
+// Admin routes - require authentication
+const adminRoutes = require("./routes/admin");
+app.use("/api/admin", requireAuth, adminRoutes);
+
+// Admin page routes
+app.get("/admin/users", requireAuth, AdminController.usersPage);
+app.get("/admin/users/:id", requireAuth, AdminController.getUser);
+app.get("/admin/users/role/:role", requireAuth, AdminController.getUsersByRole);
+app.put("/api/admin/users/:id", requireAuth, AdminController.updateUser);
+app.delete("/api/admin/users/:id", requireAuth, AdminController.deleteUser);
+app.put(
+  "/api/admin/users/:id/status",
+  requireAuth,
+  AdminController.updateUserStatus,
+);
+app.post(
+  "/api/admin/users/:id/reset-password",
+  requireAuth,
+  AdminController.resetPassword,
+);
+app.post("/api/admin/users", requireAuth, AdminController.createUser);
+
+// Komisi configuration routes
+app.get("/admin/komisi", requireAuth, KomisiController.komisiPage);
+app.get(
+  "/api/admin/commission-stages",
+  requireAuth,
+  KomisiController.getCommissionStages,
+);
+app.get(
+  "/api/admin/commission-stages/:id",
+  requireAuth,
+  KomisiController.getCommissionStage,
+);
+app.post(
+  "/api/admin/commission-stages",
+  requireAuth,
+  KomisiController.createCommissionStage,
+);
+app.put(
+  "/api/admin/commission-stages/:id",
+  requireAuth,
+  KomisiController.updateCommissionStage,
+);
+app.delete(
+  "/api/admin/commission-stages/:id",
+  requireAuth,
+  KomisiController.deleteCommissionStage,
+);
+app.put(
+  "/api/admin/commission-stages/:id/toggle",
+  requireAuth,
+  KomisiController.toggleStageStatus,
+);
+app.post(
+  "/api/admin/commission-stages/:id/recalculate",
+  requireAuth,
+  KomisiController.recalculateCommissions,
+);
+app.get(
+  "/api/admin/commission-stats",
+  requireAuth,
+  KomisiController.getCommissionStats,
+);
+app.get(
+  "/api/admin/commission-rules",
+  requireAuth,
+  KomisiController.getCommissionRules,
+);
+app.put(
+  "/api/admin/commission-rules",
+  requireAuth,
+  KomisiController.updateCommissionRules,
+);
+
+// Approval batch routes
+app.get(
+  "/admin/approval-batch",
+  requireAuth,
+  ApprovalController.approvalBatchPage,
+);
+app.post(
+  "/api/admin/payout-batches",
+  requireAuth,
+  ApprovalController.createPayoutBatch,
+);
+app.post(
+  "/api/admin/payout-batches/:id/approve",
+  requireAuth,
+  ApprovalController.approvePayoutBatch,
+);
+app.get(
+  "/api/admin/payout-batches/:id",
+  requireAuth,
+  ApprovalController.getBatchDetails,
+);
+app.post(
+  "/api/admin/payout-batches/:id/process",
+  requireAuth,
+  ApprovalController.processBatch,
+);
+app.post(
+  "/api/admin/payout-batches/:id/cancel",
+  requireAuth,
+  ApprovalController.cancelBatch,
+);
+
+// Laporan & Monitoring routes
+app.get("/admin/laporan", requireAuth, ReportController.laporanPage);
+app.get("/api/admin/reports", requireAuth, ReportController.getReportData);
+
+// Log Aktivitas routes
+app.get("/admin/log", requireAuth, LogController.logPage);
+app.get("/api/admin/logs", requireAuth, LogController.getLogs);
+app.post("/api/admin/logs", requireAuth, LogController.createLog);
 
 // API health check
 app.get("/api/health", (req, res) => {

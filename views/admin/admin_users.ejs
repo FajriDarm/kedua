@@ -1,0 +1,606 @@
+<%- include('../navbar/navbar') %>
+<%- include('../sidebar/superadmin') %>
+<main class="flex-1 p-8 bg-gray-50 min-h-screen" style="padding-top:6.5rem; margin-left:16rem;">
+  <header class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="text-2xl font-bold">Manajemen User & Role</h1>
+      <p class="text-sm text-gray-600 mt-1">Kelola pengguna dan peran mereka dalam sistem</p>
+    </div>
+    <button onclick="openModal('addUserModal')" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg flex items-center gap-2">
+      <i class="fas fa-plus"></i>
+      Tambah User
+    </button>
+  </header>
+
+  <% if (typeof error !== 'undefined' && error) { %>
+    <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+      <%= error %>
+    </div>
+  <% } %>
+
+  <!-- Statistics Cards -->
+  <section class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+    <% if (typeof stats !== 'undefined' && stats.length > 0) { %>
+      <% stats.forEach(stat => { %>
+        <div class="bg-white p-4 rounded shadow border-l-4 <%= stat.name === 'super_admin' ? 'border-purple-500' : stat.name === 'sales' ? 'border-blue-500' : stat.name === 'affiliate' ? 'border-green-500' : 'border-orange-500' %>">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm text-gray-600"><%= stat.display_name %></p>
+              <p class="text-2xl font-bold"><%= stat.total || 0 %></p>
+            </div>
+            <div class="text-3xl">
+              <% if (stat.name === 'super_admin') { %>
+                👑
+              <% } else if (stat.name === 'sales') { %>
+                🤝
+              <% } else if (stat.name === 'affiliate') { %>
+                🎯
+              <% } else { %>
+                💰
+              <% } %>
+            </div>
+          </div>
+        </div>
+      <% }) %>
+    <% } %>
+  </section>
+
+  <!-- Filters & Search -->
+  <section class="bg-white p-4 rounded shadow mb-6">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Role</label>
+        <select id="filterRole" onchange="filterUsers()" class="w-full border border-gray-300 rounded-lg px-3 py-2">
+          <option value="">Semua Role</option>
+          <% if (typeof roles !== 'undefined' && roles.length > 0) { %>
+            <% roles.forEach(role => { %>
+              <option value="<%= role.name %>"><%= role.display_name %></option>
+            <% }) %>
+          <% } %>
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+        <select id="filterStatus" onchange="filterUsers()" class="w-full border border-gray-300 rounded-lg px-3 py-2">
+          <option value="">Semua Status</option>
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+          <option value="suspended">Suspended</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Search</label>
+        <input type="text" id="searchInput" onkeyup="searchUsers()" placeholder="Cari nama, email, phone..." class="w-full border border-gray-300 rounded-lg px-3 py-2">
+      </div>
+      <div class="flex items-end">
+        <button onclick="resetFilters()" class="w-full bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg">
+          <i class="fas fa-redo mr-2"></i>Reset
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Users Table -->
+  <section class="bg-white rounded shadow overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full" id="usersTable">
+        <thead class="bg-gray-50">
+          <tr>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">User</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Sales</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Komisi</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-gray-200" id="usersTableBody">
+          <% if (typeof users !== 'undefined' && users.length > 0) { %>
+            <% users.forEach(user => { %>
+              <tr class="hover:bg-gray-50 user-row" 
+                  data-role="<%= user.role %>" 
+                  data-status="<%= user.status %>">
+                <td class="px-6 py-4">
+                  <div class="flex items-center">
+                    <div class="flex-shrink-0 h-10 w-10 bg-green-100 rounded-full flex items-center justify-center">
+                      <span class="text-green-800 font-semibold"><%= user.name.charAt(0).toUpperCase() %></span>
+                    </div>
+                    <div class="ml-4">
+                      <div class="text-sm font-medium text-gray-900"><%= user.name %></div>
+                      <div class="text-sm text-gray-500"><%= user.email %></div>
+                      <% if (user.phone) { %>
+                        <div class="text-xs text-gray-400"><%= user.phone %></div>
+                      <% } %>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-6 py-4">
+                  <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full 
+                    <%= user.role === 'super_admin' ? 'bg-purple-100 text-purple-800' : 
+                        user.role === 'sales' ? 'bg-blue-100 text-blue-800' :
+                        user.role === 'affiliate' ? 'bg-green-100 text-green-800' :
+                        'bg-orange-100 text-orange-800' %>">
+                    <%= user.role_name %>
+                  </span>
+                </td>
+                <td class="px-6 py-4">
+                  <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full 
+                    <%= user.status === 'active' ? 'bg-green-100 text-green-800' : 
+                        user.status === 'inactive' ? 'bg-gray-100 text-gray-800' :
+                        'bg-red-100 text-red-800' %>">
+                    <%= user.status %>
+                  </span>
+                </td>
+                <td class="px-6 py-4 text-sm text-gray-500">
+                  <%= user.sales_name || '-' %>
+                </td>
+                <td class="px-6 py-4 text-sm text-gray-500">
+                  <% if (user.role === 'affiliate') { %>
+                    <div><%= user.commission_rate || 0 %>%</div>
+                    <div class="text-xs">Total: Rp <%= (user.total_commission || 0).toLocaleString('id-ID') %></div>
+                  <% } else { %>
+                    -
+                  <% } %>
+                </td>
+                <td class="px-6 py-4 text-sm">
+                  <div class="flex gap-2">
+                    <button onclick="viewUser(<%= user.id %>)" class="text-blue-600 hover:text-blue-900" title="View">
+                      <i class="fas fa-eye"></i>
+                    </button>
+                    <button onclick="editUser(<%= user.id %>)" class="text-green-600 hover:text-green-900" title="Edit">
+                      <i class="fas fa-edit"></i>
+                    </button>
+                    <button onclick="toggleStatus(<%= user.id %>, '<%= user.status %>')" class="text-yellow-600 hover:text-yellow-900" title="Toggle Status">
+                      <i class="fas fa-power-off"></i>
+                    </button>
+                    <button onclick="resetPassword(<%= user.id %>, '<%= user.name %>')" class="text-orange-600 hover:text-orange-900" title="Reset Password">
+                      <i class="fas fa-key"></i>
+                    </button>
+                    <% if (user.role !== 'super_admin') { %>
+                      <button onclick="deleteUser(<%= user.id %>, '<%= user.name %>')" class="text-red-600 hover:text-red-900" title="Delete">
+                        <i class="fas fa-trash"></i>
+                      </button>
+                    <% } %>
+                  </div>
+                </td>
+              </tr>
+            <% }) %>
+          <% } else { %>
+            <tr>
+              <td colspan="6" class="px-6 py-4 text-center text-gray-500">
+                Tidak ada data users
+              </td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+    
+    <!-- Pagination -->
+    <div class="bg-gray-50 px-6 py-3 border-t border-gray-200">
+      <div class="flex items-center justify-between">
+        <div class="text-sm text-gray-700">
+          Showing <span class="font-semibold">1</span> to <span class="font-semibold" id="totalUsers"><%= typeof users !== 'undefined' ? users.length : 0 %></span> results
+        </div>
+        <div class="flex gap-2">
+          <button onclick="previousPage()" class="px-3 py-1 border border-gray-300 rounded hover:bg-gray-100">Previous</button>
+          <button onclick="nextPage()" class="px-3 py-1 border border-gray-300 rounded hover:bg-gray-100">Next</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Add/Edit User Modal -->
+<div id="addUserModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden items-center justify-center z-50">
+  <div class="bg-white rounded-lg shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+    <div class="p-6 border-b border-gray-200">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-semibold" id="modalTitle">Tambah User Baru</h3>
+        <button onclick="closeModal('addUserModal')" class="text-gray-400 hover:text-gray-600">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+    </div>
+    <form id="userForm" onsubmit="saveUser(event)" class="p-6">
+      <input type="hidden" id="userId">
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Nama Lengkap *</label>
+          <input type="text" id="userName" required class="w-full border border-gray-300 rounded-lg px-3 py-2">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Email *</label>
+          <input type="email" id="userEmail" required class="w-full border border-gray-300 rounded-lg px-3 py-2">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">No. HP</label>
+          <input type="text" id="userPhone" class="w-full border border-gray-300 rounded-lg px-3 py-2">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Password *</label>
+          <input type="password" id="userPassword" class="w-full border border-gray-300 rounded-lg px-3 py-2" placeholder="Minimal 6 karakter">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Role *</label>
+          <select id="userRole" required onchange="handleRoleChange()" class="w-full border border-gray-300 rounded-lg px-3 py-2">
+            <option value="">Pilih Role</option>
+            <% if (typeof roles !== 'undefined' && roles.length > 0) { %>
+              <% roles.forEach(role => { %>
+                <option value="<%= role.id %>"><%= role.display_name %></option>
+              <% }) %>
+            <% } %>
+          </select>
+        </div>
+        <div id="salesField" style="display:none;">
+          <label class="block text-sm font-medium text-gray-700 mb-1">Sales (untuk Affiliate)</label>
+          <select id="userSales" class="w-full border border-gray-300 rounded-lg px-3 py-2">
+            <option value="">Pilih Sales</option>
+          </select>
+        </div>
+        <div id="commissionField" style="display:none;">
+          <label class="block text-sm font-medium text-gray-700 mb-1">Komisi (%)</label>
+          <input type="number" id="userCommission" min="0" max="100" step="0.01" class="w-full border border-gray-300 rounded-lg px-3 py-2">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Bank Name</label>
+          <input type="text" id="userBankName" class="w-full border border-gray-300 rounded-lg px-3 py-2">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Bank Account</label>
+          <input type="text" id="userBankAccount" class="w-full border border-gray-300 rounded-lg px-3 py-2">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Bank Account Name</label>
+          <input type="text" id="userBankAccountName" class="w-full border border-gray-300 rounded-lg px-3 py-2">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+          <select id="userStatus" class="w-full border border-gray-300 rounded-lg px-3 py-2">
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+            <option value="suspended">Suspended</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="mt-6 flex justify-end gap-3">
+        <button type="button" onclick="closeModal('addUserModal')" class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+          Cancel
+        </button>
+        <button type="submit" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
+          Save User
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- View User Modal -->
+<div id="viewUserModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden items-center justify-center z-50">
+  <div class="bg-white rounded-lg shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+    <div class="p-6 border-b border-gray-200">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-semibold">User Details</h3>
+        <button onclick="closeModal('viewUserModal')" class="text-gray-400 hover:text-gray-600">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+    </div>
+    <div class="p-6" id="viewUserContent">
+      <!-- Content will be loaded dynamically -->
+    </div>
+  </div>
+</div>
+
+<script>
+let currentPage = 1;
+const limit = 50;
+
+// Modal functions
+function openModal(modalId) {
+  document.getElementById(modalId).classList.remove('hidden');
+  document.getElementById(modalId).classList.add('flex');
+}
+
+function closeModal(modalId) {
+  document.getElementById(modalId).classList.add('hidden');
+  document.getElementById(modalId).classList.remove('flex');
+}
+
+// Filter functions
+function filterUsers() {
+  const role = document.getElementById('filterRole').value;
+  const status = document.getElementById('filterStatus').value;
+  
+  const rows = document.querySelectorAll('#usersTableBody .user-row');
+  
+  rows.forEach(row => {
+    const rowRole = row.dataset.role;
+    const rowStatus = row.dataset.status;
+    
+    const roleMatch = !role || rowRole === role;
+    const statusMatch = !status || rowStatus === status;
+    
+    row.style.display = (roleMatch && statusMatch) ? '' : 'none';
+  });
+}
+
+function searchUsers() {
+  const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+  const rows = document.querySelectorAll('#usersTableBody .user-row');
+  
+  rows.forEach(row => {
+    const text = row.textContent.toLowerCase();
+    row.style.display = text.includes(searchTerm) ? '' : 'none';
+  });
+}
+
+function resetFilters() {
+  document.getElementById('filterRole').value = '';
+  document.getElementById('filterStatus').value = '';
+  document.getElementById('searchInput').value = '';
+  filterUsers();
+}
+
+// CRUD operations
+function viewUser(userId) {
+  fetch(`/api/admin/users/${userId}`)
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        const user = data.user;
+        const content = `
+          <div class="space-y-4">
+            <div class="flex items-center gap-4">
+              <div class="h-20 w-20 bg-green-100 rounded-full flex items-center justify-center">
+                <span class="text-2xl font-bold text-green-800">${user.name.charAt(0).toUpperCase()}</span>
+              </div>
+              <div>
+                <h4 class="text-xl font-semibold">${user.name}</h4>
+                <p class="text-gray-600">${user.email}</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-4 mt-4">
+              <div>
+                <p class="text-sm text-gray-500">Role</p>
+                <p class="font-semibold">${user.role_name}</p>
+              </div>
+              <div>
+                <p class="text-sm text-gray-500">Status</p>
+                <p class="font-semibold">${user.status}</p>
+              </div>
+              <div>
+                <p class="text-sm text-gray-500">Phone</p>
+                <p class="font-semibold">${user.phone || '-'}</p>
+              </div>
+              <div>
+                <p class="text-sm text-gray-500">Sales</p>
+                <p class="font-semibold">${user.sales_name || '-'}</p>
+              </div>
+              ${user.role === 'affiliate' ? `
+                <div>
+                  <p class="text-sm text-gray-500">Commission Rate</p>
+                  <p class="font-semibold">${user.commission_rate || 0}%</p>
+                </div>
+                <div>
+                  <p class="text-sm text-gray-500">Total Commission</p>
+                  <p class="font-semibold">Rp ${Number(user.total_commission || 0).toLocaleString('id-ID')}</p>
+                </div>
+              ` : ''}
+            </div>
+            ${user.bank_name ? `
+              <div class="mt-4 p-4 bg-gray-50 rounded">
+                <h5 class="font-semibold mb-2">Bank Information</h5>
+                <p><span class="text-gray-600">Bank:</span> ${user.bank_name}</p>
+                <p><span class="text-gray-600">Account:</span> ${user.bank_account}</p>
+                <p><span class="text-gray-600">Name:</span> ${user.bank_account_name}</p>
+              </div>
+            ` : ''}
+            <div class="mt-4 p-4 bg-gray-50 rounded">
+              <p class="text-sm text-gray-500">Member Since</p>
+              <p class="font-semibold">${new Date(user.created_at).toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
+            </div>
+          </div>
+        `;
+        document.getElementById('viewUserContent').innerHTML = content;
+        openModal('viewUserModal');
+      } else {
+        alert('Error: ' + data.error);
+      }
+    })
+    .catch(error => console.error('Error:', error));
+}
+
+function editUser(userId) {
+  fetch(`/api/admin/users/${userId}`)
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        const user = data.user;
+        document.getElementById('modalTitle').textContent = 'Edit User';
+        document.getElementById('userId').value = user.id;
+        document.getElementById('userName').value = user.name;
+        document.getElementById('userEmail').value = user.email;
+        document.getElementById('userPhone').value = user.phone || '';
+        document.getElementById('userRole').value = user.role_id;
+        document.getElementById('userStatus').value = user.status;
+        document.getElementById('userCommission').value = user.commission_rate || '';
+        document.getElementById('userBankName').value = user.bank_name || '';
+        document.getElementById('userBankAccount').value = user.bank_account || '';
+        document.getElementById('userBankAccountName').value = user.bank_account_name || '';
+        document.getElementById('userPassword').required = false;
+        
+        handleRoleChange();
+        openModal('addUserModal');
+      }
+    })
+    .catch(error => console.error('Error:', error));
+}
+
+function saveUser(event) {
+  event.preventDefault();
+  
+  const userId = document.getElementById('userId').value;
+  const isEdit = !!userId;
+  
+  const userData = {
+    name: document.getElementById('userName').value,
+    email: document.getElementById('userEmail').value,
+    phone: document.getElementById('userPhone').value,
+    role_id: document.getElementById('userRole').value,
+    status: document.getElementById('userStatus').value,
+    commission_rate: document.getElementById('userCommission').value,
+    bank_name: document.getElementById('userBankName').value,
+    bank_account: document.getElementById('userBankAccount').value,
+    bank_account_name: document.getElementById('userBankAccountName').value
+  };
+  
+  if (!isEdit) {
+    userData.password = document.getElementById('userPassword').value;
+    userData.sales_id = document.getElementById('userSales').value;
+  }
+  
+  const url = isEdit ? `/api/admin/users/${userId}` : '/api/admin/users';
+  const method = isEdit ? 'PUT' : 'POST';
+  
+  fetch(url, {
+    method: method,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(userData)
+  })
+  .then(response => response.json())
+  .then(data => {
+    if (data.success) {
+      alert(data.message);
+      closeModal('addUserModal');
+      location.reload();
+    } else {
+      alert('Error: ' + data.error);
+    }
+  })
+  .catch(error => {
+    console.error('Error:', error);
+    alert('Terjadi kesalahan');
+  });
+}
+
+function toggleStatus(userId, currentStatus) {
+  const newStatus = currentStatus === 'active' ? 'inactive' : 'active';
+  
+  if (confirm(`Ubah status user menjadi ${newStatus}?`)) {
+    fetch(`/api/admin/users/${userId}/status`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: newStatus })
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        alert(data.message);
+        location.reload();
+      } else {
+        alert('Error: ' + data.error);
+      }
+    })
+    .catch(error => console.error('Error:', error));
+  }
+}
+
+function deleteUser(userId, userName) {
+  if (confirm(`Yakin ingin menghapus user "${userName}"?`)) {
+    fetch(`/api/admin/users/${userId}`, {
+      method: 'DELETE'
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        alert(data.message);
+        location.reload();
+      } else {
+        alert('Error: ' + data.error);
+      }
+    })
+    .catch(error => console.error('Error:', error));
+  }
+}
+
+function resetPassword(userId, userName) {
+  const newPassword = prompt(`Masukkan password baru untuk "${userName}":`);
+  
+  if (newPassword && newPassword.length >= 6) {
+    fetch(`/api/admin/users/${userId}/reset-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ new_password: newPassword })
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        alert(data.message);
+      } else {
+        alert('Error: ' + data.error);
+      }
+    })
+    .catch(error => console.error('Error:', error));
+  } else if (newPassword) {
+    alert('Password minimal 6 karakter');
+  }
+}
+
+function handleRoleChange() {
+  const roleId = document.getElementById('userRole').value;
+  const salesField = document.getElementById('salesField');
+  const commissionField = document.getElementById('commissionField');
+  
+  // Check if role is affiliate (assuming role_id 3 is affiliate)
+  if (roleId === '3') {
+    salesField.style.display = 'block';
+    commissionField.style.display = 'block';
+    loadSalesUsers();
+  } else {
+    salesField.style.display = 'none';
+    commissionField.style.display = 'none';
+  }
+}
+
+function loadSalesUsers() {
+  fetch('/api/admin/users/role/sales')
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        const select = document.getElementById('userSales');
+        select.innerHTML = '<option value="">Pilih Sales</option>';
+        data.users.forEach(user => {
+          select.innerHTML += `<option value="${user.id}">${user.name}</option>`;
+        });
+      }
+    })
+    .catch(error => console.error('Error:', error));
+}
+
+function previousPage() {
+  if (currentPage > 1) {
+    currentPage--;
+    loadUsers();
+  }
+}
+
+function nextPage() {
+  currentPage++;
+  loadUsers();
+}
+
+// Set active menu
+document.addEventListener('DOMContentLoaded', function() {
+  const navItems = document.querySelectorAll('.nav-item');
+  navItems.forEach(item => {
+    if (item.dataset.page === 'users') {
+      item.classList.add('active');
+    } else {
+      item.classList.remove('active');
+    }
+  });
+});
+</script>
