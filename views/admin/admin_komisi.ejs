@@ -1,0 +1,513 @@
+<%- include('../navbar/navbar') %>
+<%- include('../sidebar/superadmin') %>
+<main class="flex-1 p-8 bg-gray-50 min-h-screen" style="padding-top:6.5rem; margin-left:16rem;">
+  <header class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="text-2xl font-bold">Konfigurasi Komisi & Rules</h1>
+      <p class="text-sm text-gray-600 mt-1">Atur persentase komisi dan rules sistem affiliate</p>
+    </div>
+    <button onclick="openModal('addStageModal')" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg flex items-center gap-2">
+      <i class="fas fa-plus"></i>
+      Tambah Tahap Komisi
+    </button>
+  </header>
+
+  <% if (typeof error !== 'undefined' && error) { %>
+    <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+      <%= error %>
+    </div>
+  <% } %>
+
+  <!-- Overview Statistics -->
+  <section class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+    <div class="bg-white p-4 rounded shadow border-l-4 border-blue-500">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm text-gray-600">Total Komisi</p>
+          <p class="text-2xl font-bold"><%= typeof overview !== 'undefined' && overview.total_commissions ? overview.total_commissions.toLocaleString() : '0' %></p>
+          <p class="text-xs text-gray-500 mt-1">Rp <%= typeof overview !== 'undefined' && overview.total_amount ? overview.total_amount.toLocaleString('id-ID') : '0' %></p>
+        </div>
+        <div class="text-3xl">💰</div>
+      </div>
+    </div>
+    <div class="bg-white p-4 rounded shadow border-l-4 border-green-500">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm text-gray-600">Siap Withdraw</p>
+          <p class="text-2xl font-bold"><%= typeof overview !== 'undefined' && overview.ready_for_withdraw ? overview.ready_for_withdraw.toLocaleString() : '0' %></p>
+          <p class="text-xs text-gray-500 mt-1">Rp <%= typeof overview !== 'undefined' && overview.ready_payout_amount ? overview.ready_payout_amount.toLocaleString('id-ID') : '0' %></p>
+        </div>
+        <div class="text-3xl">✅</div>
+      </div>
+    </div>
+    <div class="bg-white p-4 rounded shadow border-l-4 border-yellow-500">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm text-gray-600">Pending</p>
+          <p class="text-2xl font-bold"><%= typeof overview !== 'undefined' && overview.pending ? overview.pending.toLocaleString() : '0' %></p>
+          <p class="text-xs text-gray-500 mt-1">Menunggu approval</p>
+        </div>
+        <div class="text-3xl">⏳</div>
+      </div>
+    </div>
+    <div class="bg-white p-4 rounded shadow border-l-4 border-purple-500">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm text-gray-600">Sudah Dibayar</p>
+          <p class="text-2xl font-bold"><%= typeof overview !== 'undefined' && overview.paid ? overview.paid.toLocaleString() : '0' %></p>
+          <p class="text-xs text-gray-500 mt-1">Komisi tercairkan</p>
+        </div>
+        <div class="text-3xl">💸</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Commission Stages -->
+  <section class="bg-white rounded shadow mb-6">
+    <div class="p-4 border-b border-gray-200">
+      <h2 class="text-lg font-semibold">Tahap Komisi</h2>
+      <p class="text-sm text-gray-600">Konfigurasi 3 tahap komisi dalam workflow</p>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full">
+        <thead class="bg-gray-50">
+          <tr>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tahap</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nama</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Persentase</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Total Komisi</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200" id="stagesTableBody">
+          <% if (typeof stages !== 'undefined' && stages.length > 0) { %>
+            <% stages.forEach(stage => { %>
+              <tr class="hover:bg-gray-50">
+                <td class="px-6 py-4">
+                  <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-semibold">
+                    Tahap <%= stage.stage_number %>
+                  </span>
+                </td>
+                <td class="px-6 py-4">
+                  <div class="text-sm font-medium text-gray-900"><%= stage.name %></div>
+                  <% if (stage.description) { %>
+                    <div class="text-sm text-gray-500"><%= stage.description %></div>
+                  <% } %>
+                </td>
+                <td class="px-6 py-4">
+                  <div class="text-sm font-semibold text-green-600"><%= stage.commission_percentage %>%</div>
+                  <% if (stage.min_amount || stage.max_amount) { %>
+                    <div class="text-xs text-gray-500">
+                      <%= stage.min_amount ? 'Min: Rp ' + stage.min_amount.toLocaleString('id-ID') : '' %>
+                      <%= stage.max_amount ? 'Max: Rp ' + stage.max_amount.toLocaleString('id-ID') : '' %>
+                    </div>
+                  <% } %>
+                </td>
+                <td class="px-6 py-4">
+                  <% if (typeof stats !== 'undefined' && stats.length > 0) { %>
+                    <% const stageStats = stats.find(s => s.stage_number === stage.stage_number); %>
+                    <% if (stageStats) { %>
+                      <div class="text-sm text-gray-900"><%= stageStats.total_commissions || 0 %> komisi</div>
+                      <div class="text-xs text-gray-500">
+                        <span class="text-green-600">✓ <%= stageStats.approved || 0 %></span> / 
+                        <span class="text-yellow-600">⏳ <%= stageStats.in_review || 0 %></span> / 
+                        <span class="text-gray-600">⏸ <%= stageStats.waiting || 0 %></span>
+                      </div>
+                      <div class="text-xs font-semibold">Rp <%= (stageStats.total_amount || 0).toLocaleString('id-ID') %></div>
+                    <% } %>
+                  <% } %>
+                </td>
+                <td class="px-6 py-4">
+                  <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full <%= stage.is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' %>">
+                    <%= stage.is_active ? 'Active' : 'Inactive' %>
+                  </span>
+                </td>
+                <td class="px-6 py-4 text-sm">
+                  <div class="flex gap-2">
+                    <button onclick="editStage(<%= stage.id %>)" class="text-blue-600 hover:text-blue-900" title="Edit">
+                      <i class="fas fa-edit"></i>
+                    </button>
+                    <button onclick="toggleStage(<%= stage.id %>, <%= stage.is_active %>)" class="text-yellow-600 hover:text-yellow-900" title="Toggle Status">
+                      <i class="fas fa-power-off"></i>
+                    </button>
+                    <button onclick="recalculateCommissions(<%= stage.id %>, '<%= stage.name %>')" class="text-orange-600 hover:text-orange-900" title="Recalculate">
+                      <i class="fas fa-sync"></i>
+                    </button>
+                    <% if (stageStats && stageStats.total_commissions === 0) { %>
+                      <button onclick="deleteStage(<%= stage.id %>, '<%= stage.name %>')" class="text-red-600 hover:text-red-900" title="Delete">
+                        <i class="fas fa-trash"></i>
+                      </button>
+                    <% } %>
+                  </div>
+                </td>
+              </tr>
+            <% }) %>
+          <% } else { %>
+            <tr>
+              <td colspan="6" class="px-6 py-4 text-center text-gray-500">
+                Belum ada tahap komisi. Klik "Tambah Tahap Komisi" untuk membuat.
+              </td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Commission Rules -->
+  <section class="bg-white rounded shadow mb-6">
+    <div class="p-4 border-b border-gray-200">
+      <h2 class="text-lg font-semibold">Rules Global</h2>
+      <p class="text-sm text-gray-600">Konfigurasi rules yang berlaku untuk seluruh sistem</p>
+    </div>
+    <div class="p-6">
+      <form id="rulesForm" onsubmit="saveRules(event)" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Review Deadline (hari)</label>
+          <input type="number" id="reviewDeadline" value="7" min="1" max="30" class="w-full border border-gray-300 rounded-lg px-3 py-2">
+          <p class="text-xs text-gray-500 mt-1">Batas waktu review untuk Tahap 1 (Chat CS)</p>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Minimum Withdraw</label>
+          <input type="number" id="minWithdraw" value="100000" min="0" step="10000" class="w-full border border-gray-300 rounded-lg px-3 py-2">
+          <p class="text-xs text-gray-500 mt-1">Minimal jumlah penarikan komisi</p>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Payout Day</label>
+          <input type="number" id="payoutDay" value="28" min="1" max="31" class="w-full border border-gray-300 rounded-lg px-3 py-2">
+          <p class="text-xs text-gray-500 mt-1">Tanggal payout setiap bulan</p>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Auto Expire</label>
+          <select id="autoExpire" class="w-full border border-gray-300 rounded-lg px-3 py-2">
+            <option value="true">Yes</option>
+            <option value="false">No</option>
+          </select>
+          <p class="text-xs text-gray-500 mt-1">Otomatis expire komisi yang lewat deadline</p>
+        </div>
+        <div class="md:col-span-2">
+          <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg">
+            <i class="fas fa-save mr-2"></i>Simpan Rules
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Recent Changes Log -->
+  <section class="bg-white rounded shadow">
+    <div class="p-4 border-b border-gray-200">
+      <h2 class="text-lg font-semibold">Log Perubahan Komisi Terbaru</h2>
+      <p class="text-sm text-gray-600">Audit trail untuk perubahan status komisi</p>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full">
+        <thead class="bg-gray-50">
+          <tr>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Waktu</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tahap</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Perubahan</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Oleh</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200">
+          <% if (typeof recentChanges !== 'undefined' && recentChanges.length > 0) { %>
+            <% recentChanges.forEach(change => { %>
+              <tr class="hover:bg-gray-50">
+                <td class="px-6 py-4 text-sm text-gray-900">
+                  <%= new Date(change.created_at).toLocaleString('id-ID') %>
+                </td>
+                <td class="px-6 py-4 text-sm text-gray-900">
+                  <%= change.stage_name %>
+                </td>
+                <td class="px-6 py-4 text-sm">
+                  <% if (change.old_stage_status !== change.new_stage_status) { %>
+                    <div>
+                      <span class="text-gray-500">Stage:</span>
+                      <span class="line-through text-red-600"><%= change.old_stage_status || '-' %></span>
+                      <i class="fas fa-arrow-right mx-1 text-gray-400"></i>
+                      <span class="text-green-600 font-semibold"><%= change.new_stage_status %></span>
+                    </div>
+                  <% } %>
+                  <% if (change.old_commission_status !== change.new_commission_status) { %>
+                    <div>
+                      <span class="text-gray-500">Commission:</span>
+                      <span class="line-through text-red-600"><%= change.old_commission_status || '-' %></span>
+                      <i class="fas fa-arrow-right mx-1 text-gray-400"></i>
+                      <span class="text-green-600 font-semibold"><%= change.new_commission_status %></span>
+                    </div>
+                  <% } %>
+                </td>
+                <td class="px-6 py-4 text-sm text-gray-900">
+                  <%= change.changed_by_name %>
+                </td>
+              </tr>
+            <% }) %>
+          <% } else { %>
+            <tr>
+              <td colspan="4" class="px-6 py-4 text-center text-gray-500">
+                Belum ada perubahan komisi
+              </td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<!-- Add/Edit Stage Modal -->
+<div id="addStageModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden items-center justify-center z-50">
+  <div class="bg-white rounded-lg shadow-xl max-w-lg w-full mx-4">
+    <div class="p-6 border-b border-gray-200">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-semibold" id="stageModalTitle">Tambah Tahap Komisi</h3>
+        <button onclick="closeModal('addStageModal')" class="text-gray-400 hover:text-gray-600">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+    </div>
+    <form id="stageForm" onsubmit="saveStage(event)" class="p-6">
+      <input type="hidden" id="stageId">
+      
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Nomor Tahap *</label>
+          <select id="stageNumber" required onchange="handleStageNumberChange()" class="w-full border border-gray-300 rounded-lg px-3 py-2">
+            <option value="">Pilih Tahap</option>
+            <option value="1">Tahap 1 - Chat CS</option>
+            <option value="2">Tahap 2 - DP Verified</option>
+            <option value="3">Tahap 3 - Product Shipped</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Nama Tahap *</label>
+          <input type="text" id="stageName" required class="w-full border border-gray-300 rounded-lg px-3 py-2" placeholder="Contoh: Chat Intent">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Deskripsi</label>
+          <textarea id="stageDescription" rows="2" class="w-full border border-gray-300 rounded-lg px-3 py-2" placeholder="Jelaskan tahapan ini..."></textarea>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Persentase Komisi (%) *</label>
+          <input type="number" id="stagePercentage" required min="0" max="100" step="0.01" class="w-full border border-gray-300 rounded-lg px-3 py-2" placeholder="Contoh: 5.00">
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Min. Amount (Rp)</label>
+            <input type="number" id="stageMinAmount" min="0" class="w-full border border-gray-300 rounded-lg px-3 py-2" placeholder="Opsional">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Max. Amount (Rp)</label>
+            <input type="number" id="stageMaxAmount" min="0" class="w-full border border-gray-300 rounded-lg px-3 py-2" placeholder="Opsional">
+          </div>
+        </div>
+        <div>
+          <label class="flex items-center">
+            <input type="checkbox" id="stageActive" checked class="mr-2">
+            <span class="text-sm text-gray-700">Aktifkan tahap ini</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="mt-6 flex justify-end gap-3">
+        <button type="button" onclick="closeModal('addStageModal')" class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+          Cancel
+        </button>
+        <button type="submit" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
+          Save Stage
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+// Modal functions
+function openModal(modalId) {
+  document.getElementById(modalId).classList.remove('hidden');
+  document.getElementById(modalId).classList.add('flex');
+}
+
+function closeModal(modalId) {
+  document.getElementById(modalId).classList.add('hidden');
+  document.getElementById(modalId).classList.remove('flex');
+}
+
+// Stage CRUD operations
+function editStage(stageId) {
+  fetch(`/api/admin/commission-stages/${stageId}`)
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        const stage = data.stage;
+        document.getElementById('stageModalTitle').textContent = 'Edit Tahap Komisi';
+        document.getElementById('stageId').value = stage.id;
+        document.getElementById('stageNumber').value = stage.stage_number;
+        document.getElementById('stageName').value = stage.name;
+        document.getElementById('stageDescription').value = stage.description || '';
+        document.getElementById('stagePercentage').value = stage.commission_percentage;
+        document.getElementById('stageMinAmount').value = stage.min_amount || '';
+        document.getElementById('stageMaxAmount').value = stage.max_amount || '';
+        document.getElementById('stageActive').checked = stage.is_active === 1;
+        
+        openModal('addStageModal');
+      }
+    })
+    .catch(error => console.error('Error:', error));
+}
+
+function saveStage(event) {
+  event.preventDefault();
+  
+  const stageId = document.getElementById('stageId').value;
+  const isEdit = !!stageId;
+  
+  const stageData = {
+    stage_number: document.getElementById('stageNumber').value,
+    name: document.getElementById('stageName').value,
+    description: document.getElementById('stageDescription').value,
+    commission_percentage: document.getElementById('stagePercentage').value,
+    min_amount: document.getElementById('stageMinAmount').value || null,
+    max_amount: document.getElementById('stageMaxAmount').value || null,
+    is_active: document.getElementById('stageActive').checked ? 1 : 0
+  };
+  
+  const url = isEdit ? `/api/admin/commission-stages/${stageId}` : '/api/admin/commission-stages';
+  const method = isEdit ? 'PUT' : 'POST';
+  
+  fetch(url, {
+    method: method,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(stageData)
+  })
+  .then(response => response.json())
+  .then(data => {
+    if (data.success) {
+      alert(data.message);
+      closeModal('addStageModal');
+      location.reload();
+    } else {
+      alert('Error: ' + data.error);
+    }
+  })
+  .catch(error => {
+    console.error('Error:', error);
+    alert('Terjadi kesalahan');
+  });
+}
+
+function toggleStage(stageId, currentStatus) {
+  const newStatus = currentStatus ? 0 : 1;
+  
+  if (confirm(`Ubah status tahap komisi menjadi ${newStatus ? 'Active' : 'Inactive'}?`)) {
+    fetch(`/api/admin/commission-stages/${stageId}/toggle`, {
+      method: 'PUT'
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        alert(data.message);
+        location.reload();
+      } else {
+        alert('Error: ' + data.error);
+      }
+    })
+    .catch(error => console.error('Error:', error));
+  }
+}
+
+function deleteStage(stageId, stageName) {
+  if (confirm(`Yakin ingin menghapus tahap "${stageName}"?`)) {
+    fetch(`/api/admin/commission-stages/${stageId}`, {
+      method: 'DELETE'
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        alert(data.message);
+        location.reload();
+      } else {
+        alert('Error: ' + data.error);
+      }
+    })
+    .catch(error => console.error('Error:', error));
+  }
+}
+
+function recalculateCommissions(stageId, stageName) {
+  if (confirm(`Recalculate semua komisi untuk tahap "${stageName}"? Ini akan mengubah jumlah komisi berdasarkan persentase baru.`)) {
+    fetch(`/api/admin/commission-stages/${stageId}/recalculate`, {
+      method: 'POST'
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        alert(data.message);
+        location.reload();
+      } else {
+        alert('Error: ' + data.error);
+      }
+    })
+    .catch(error => console.error('Error:', error));
+  }
+}
+
+function handleStageNumberChange() {
+  const stageNumber = document.getElementById('stageNumber').value;
+  const nameInput = document.getElementById('stageName');
+  
+  const defaultNames = {
+    '1': 'Chat Intent',
+    '2': 'Down Payment Verified',
+    '3': 'Product Shipped'
+  };
+  
+  if (defaultNames[stageNumber] && !nameInput.value) {
+    nameInput.value = defaultNames[stageNumber];
+  }
+}
+
+// Rules management
+function saveRules(event) {
+  event.preventDefault();
+  
+  const rules = {
+    review_deadline_days: document.getElementById('reviewDeadline').value,
+    min_withdraw_amount: document.getElementById('minWithdraw').value,
+    payout_day: document.getElementById('payoutDay').value,
+    auto_expire: document.getElementById('autoExpire').value === 'true'
+  };
+  
+  fetch('/api/admin/commission-rules', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(rules)
+  })
+  .then(response => response.json())
+  .then(data => {
+    if (data.success) {
+      alert(data.message);
+    } else {
+      alert('Error: ' + data.error);
+    }
+  })
+  .catch(error => {
+    console.error('Error:', error);
+    alert('Terjadi kesalahan');
+  });
+}
+
+// Set active menu
+document.addEventListener('DOMContentLoaded', function() {
+  const navItems = document.querySelectorAll('.nav-item');
+  navItems.forEach(item => {
+    if (item.dataset.page === 'komisi') {
+      item.classList.add('active');
+    } else {
+      item.classList.remove('active');
+    }
+  });
+});
+</script>
