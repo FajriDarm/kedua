@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Komisi Disetujui</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+    <%- include('../navbar/navbar') %>
+    <%- include('../sidebar/affiliate') %>
+
+    <main class="ml-64 pt-20 p-6">
+        <h1 class="text-2xl font-semibold mb-4">Komisi Disetujui</h1>
+
+        <section class="bg-white p-4 rounded shadow mb-4">
+            <h2 class="font-medium mb-2">Approved (belum payout)</h2>
+            <table class="min-w-full bg-white">
+                <thead>
+                    <tr>
+                        <th class="px-4 py-2">ID</th>
+                        <th class="px-4 py-2">Transaction</th>
+                        <th class="px-4 py-2">Stage</th>
+                        <th class="px-4 py-2">Amount</th>
+                        <th class="px-4 py-2">Commission Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% (approvedCommissions || []).forEach(function(c){ %>
+                        <tr class="border-t">
+                            <td class="px-4 py-2"><%= c.id %></td>
+                            <td class="px-4 py-2"><%= c.transaction_code %></td>
+                            <td class="px-4 py-2"><%= c.stage_name %></td>
+                            <td class="px-4 py-2"><%= c.amount %></td>
+                            <td class="px-4 py-2"><%= c.commission_status %></td>
+                        </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="bg-white p-4 rounded shadow">
+            <h2 class="font-medium mb-2">Sumber Data</h2>
+            <div class="text-sm text-gray-600">commissions, payout_batches, withdraw_requests</div>
+        </section>
+    </main>
+</body>
+</html>

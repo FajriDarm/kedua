@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Affiliate Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style> body { background:#f8fafc; } </style>
+</head>
+<body>
+    <%- include('../navbar/navbar') %>
+    <%- include('../sidebar/affiliate') %>
+
+    <main class="ml-64 pt-20 p-6">
+            <h1 class="text-2xl font-semibold mb-4">Dashboard</h1>
+
+            <div class="grid grid-cols-4 gap-4 mb-6">
+                <div class="p-4 bg-white rounded shadow">
+                    <div class="text-sm text-gray-500">Total Komisi (lifetime)</div>
+                    <div class="text-2xl font-bold"><%= totalCommission || '0.00' %></div>
+                </div>
+                <div class="p-4 bg-white rounded shadow">
+                    <div class="text-sm text-gray-500">Pending Komisi</div>
+                    <div class="text-2xl font-bold"><%= pendingCommission || '0.00' %></div>
+                </div>
+                <div class="p-4 bg-white rounded shadow">
+                    <div class="text-sm text-gray-500">Ready for Withdraw</div>
+                    <div class="text-2xl font-bold"><%= readyForWithdraw || '0.00' %></div>
+                </div>
+                <div class="p-4 bg-white rounded shadow">
+                    <div class="text-sm text-gray-500">Locked (menunggu payout)</div>
+                    <div class="text-2xl font-bold"><%= lockedCommission || '0.00' %></div>
+                </div>
+            </div>
+
+            <section class="bg-white p-4 rounded shadow">
+                <h2 class="text-lg font-medium mb-3">Ringkasan Status 3 Tahap</h2>
+                <div class="grid grid-cols-3 gap-4">
+                    <% (stageSummary || []).forEach(function(stage){ %>
+                        <div class="p-3 border rounded">
+                            <div class="text-sm text-gray-500"><%= stage.name %></div>
+                            <div class="text-xl font-semibold"><%= stage.count || 0 %></div>
+                            <div class="text-xs text-gray-400"><%= stage.percentage || '0%' %> dari total</div>
+                        </div>
+                    <% }) %>
+                </div>
+            </section>
+
+            <section class="mt-6 bg-white p-4 rounded shadow">
+                <h2 class="text-lg font-medium mb-3">Sumber Data</h2>
+                <ul class="list-disc pl-5 text-sm text-gray-600">
+                    <li>commissions</li>
+                    <li>commission_stages</li>
+                    <li>transactions</li>
+                </ul>
+            </section>
+        </main>
+</body>
+</html>
