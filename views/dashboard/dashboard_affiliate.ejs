@@ -1,96 +1,717 @@
-<%- include('../sidebar/affiliate') %>
-<main class="flex-1 p-8 bg-gray-50 min-h-screen">
-  <header class="flex items-center justify-between mb-6">
-    <h1 class="text-2xl font-bold">Affiliate Dashboard</h1>
-    <div class="text-sm text-gray-600">Welcome, Affiliate</div>
-  </header>
-  <% if (typeof error !== 'undefined') { %>
-    <div class="mb-4 bg-red-100 text-red-700 p-3 rounded-lg text-sm"><%= error %></div>
-  <% } %>
+<!DOCTYPE html>
+<html lang="id">
 
-  <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
-    <div class="bg-white p-4 rounded shadow">
-      <div class="text-sm text-gray-500">Pending Tahap 1</div>
-      <div class="text-xl font-bold"><%= new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(pending && pending[1] ? pending[1] : 0) %></div>
-    </div>
-    <div class="bg-white p-4 rounded shadow">
-      <div class="text-sm text-gray-500">Pending Tahap 2</div>
-      <div class="text-xl font-bold"><%= new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(pending && pending[2] ? pending[2] : 0) %></div>
-    </div>
-    <div class="bg-white p-4 rounded shadow">
-      <div class="text-sm text-gray-500">Pending Tahap 3</div>
-      <div class="text-xl font-bold"><%= new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(pending && pending[3] ? pending[3] : 0) %></div>
-    </div>
-  </section>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Affiliate - Affillink</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* Custom scrollbar hijau untuk Chrome, Edge, Safari */
+    ::-webkit-scrollbar {
+      width: 10px;
+      background: #e8f5e9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%);
+      border-radius: 8px;
+    }
+    /* Custom scrollbar hijau untuk Firefox */
+    body {
+      scrollbar-color: #4CAF50 #e8f5e9;
+      scrollbar-width: thin;
+    }
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
 
-  <section class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
-    <div class="bg-white p-4 rounded shadow">
-      <h2 class="font-semibold mb-3">Summary</h2>
-      <div class="flex items-center justify-between">
-        <div class="text-sm text-gray-500">Total Pending</div>
-        <div class="font-bold"><%= new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(totalPending || 0) %></div>
-      </div>
-      <div class="flex items-center justify-between mt-2">
-        <div class="text-sm text-gray-500">Ready for Withdraw</div>
-        <div class="font-bold text-green-600"><%= new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(totalReady || 0) %></div>
-      </div>
-    </div>
+    body {
+      font-family: 'Poppins', sans-serif;
+    }
 
-    <div class="bg-white p-4 rounded shadow">
-      <h2 class="font-semibold mb-3">Withdraw Info</h2>
-      <div class="text-sm">Available for Withdraw: <strong><%= new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(totalReady || 0) %></strong></div>
-      <div class="text-sm mt-2">Minimum Withdraw: <strong>Rp 100.000</strong></div>
-      <div class="text-sm mt-2">Next Payout Date: <strong>28-30 setiap bulan</strong></div>
-    </div>
-  </section>
+    .gradient-bg {
+      background: linear-gradient(135deg, #1E3A5F 0%, #4CAF50 100%);
+    }
 
-  <section class="mt-6 bg-white p-4 rounded shadow">
-    <h2 class="font-semibold mb-3">Detail Per Transaksi</h2>
-    <div class="overflow-x-auto">
-      <table class="w-full text-sm">
-        <thead class="text-left text-gray-600">
-          <tr>
-            <th class="pb-2">Trx ID</th>
-            <th class="pb-2">Amount</th>
-            <th class="pb-2">Tahap</th>
-            <th class="pb-2">Stage Status</th>
-            <th class="pb-2">Commission Status</th>
-            <th class="pb-2">Tanggal</th>
-          </tr>
-        </thead>
-        <tbody>
-          <% if (details && details.length > 0) { %>
-            <% details.forEach(d => { %>
-              <tr class="border-t">
-                <td class="py-2"><%= d.transaction_code || d.transaction_id %></td>
-                <td class="py-2"><%= new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(d.amount || 0) %></td>
-                <td class="py-2">Tahap <%= d.stage_number %></td>
-                <td class="py-2"><%= d.stage_status %></td>
-                <td class="py-2"><%= d.commission_status %></td>
-                <td class="py-2"><%= d.commission_created ? new Date(d.commission_created).toLocaleString() : '-' %></td>
-              </tr>
-            <% }) %>
-          <% } else { %>
-            <tr><td colspan="6" class="py-4 text-center text-gray-500">Tidak ada transaksi</td></tr>
+    .gradient-green {
+      background: linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%);
+    }
+
+    .gradient-light-green {
+      background: linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%);
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes slideInLeft {
+      from {
+        opacity: 0;
+        transform: translateX(-30px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes pulseGreen {
+
+      0%,
+      100% {
+        box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.4);
+      }
+
+      70% {
+        box-shadow: 0 0 0 10px rgba(76, 175, 80, 0);
+      }
+    }
+
+    .animate-fadeIn {
+      animation: fadeIn 0.6s ease-out forwards;
+    }
+
+    .animate-slideInLeft {
+      animation: slideInLeft 0.5s ease-out forwards;
+    }
+
+    .animate-pulse-green {
+      animation: pulseGreen 2s infinite;
+    }
+
+    .card-hover {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .card-hover:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 20px 40px rgba(76, 175, 80, 0.15);
+    }
+
+    .status-badge {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .status-pending {
+      background-color: #FFF3E0;
+      color: #F57C00;
+    }
+
+    .status-ready {
+      background-color: #E8F5E9;
+      color: #2E7D32;
+    }
+
+    .status-completed {
+      background-color: #E3F2FD;
+      color: #1565C0;
+    }
+
+    .progress-bar {
+      height: 8px;
+      border-radius: 4px;
+      background: linear-gradient(90deg, #4CAF50, #2E7D32);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .progress-bar::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+      animation: shimmer 2s infinite;
+    }
+
+    @keyframes shimmer {
+      0% {
+        transform: translateX(-100%);
+      }
+
+      100% {
+        transform: translateX(100%);
+      }
+    }
+
+    .sidebar {
+      position: fixed;
+      left: 0;
+      top: 0;
+      height: 100vh;
+      width: 16rem;
+      z-index: 40;
+    }
+
+    .main-content {
+      margin-left: 16rem;
+      padding-top: 5.5rem;
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+      }
+
+      .main-content {
+        margin-left: 0;
+        padding-top: 1rem;
+      }
+    }
+  </style>
+</head>
+
+<body class="bg-gray-50">
+  <!-- Navbar -->
+  <%- include('../navbar/navbar') %>
+
+    <!-- Sidebar -->
+    <%- include('../sidebar/affiliate') %>
+
+      <!-- Main Content -->
+      <main class="main-content p-4 sm:p-6 bg-gray-50 min-h-screen">
+        <!-- Header -->
+        <div class="mb-8 animate-fadeIn">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-bold text-gray-800">Dashboard Affiliate</h1>
+              <p class="text-gray-600 mt-1 flex items-center gap-2 text-xs sm:text-base">
+                <i class="fas fa-leaf text-green-500"></i>
+                <span>Pantau dan kelola komisi affiliate Anda di sini</span>
+              </p>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <div class="text-right">
+                <p class="text-xs sm:text-sm text-gray-500">Welcome back,</p>
+                <p class="font-semibold text-gray-800 text-xs sm:text-base">Affiliate <span class="text-green-600">#AFF-001</span></p>
+              </div>
+              <div class="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-green rounded-full flex items-center justify-center text-white shadow-lg">
+                <i class="fas fa-user"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Error Message -->
+        <% if (typeof error !=='undefined' ) { %>
+          <div class="mb-6 bg-red-50 border-l-4 border-red-500 p-4 rounded-lg animate-slideInLeft">
+            <div class="flex items-center gap-3">
+              <i class="fas fa-exclamation-circle text-red-500 text-xl"></i>
+              <div>
+                <p class="font-medium text-red-800">Error</p>
+                <p class="text-red-600 text-sm mt-1">
+                  <%= error %>
+                </p>
+              </div>
+            </div>
+          </div>
           <% } %>
-        </tbody>
-      </table>
-    </div>
-  </section>
 
-  <section class="mt-6 bg-white p-4 rounded shadow">
-    <h2 class="font-semibold mb-3">Riwayat Withdraw</h2>
-    <% if (withdraws && withdraws.length) { %>
-      <ul class="space-y-2 text-sm">
-        <% withdraws.forEach(w => { %>
-          <li class="flex justify-between">
-            <div><strong><%= w.code %></strong> - <span class="text-gray-600"><%= new Date(w.created_at).toLocaleDateString() %></span></div>
-            <div><%= new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(w.amount || 0) %> - <span class="text-sm"><%= w.status %></span></div>
-          </li>
-        <% }) %>
-      </ul>
-    <% } else { %>
-      <div class="text-sm text-gray-500">Belum ada riwayat withdraw</div>
-    <% } %>
-  </section>
-</main>
+            <!-- Pending Komisi Cards -->
+            <section class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6 mb-8">
+              <!-- Pending Tahap 1 -->
+              <div class="bg-white rounded-2xl shadow-lg p-6 card-hover animate-fadeIn" style="animation-delay: 0.1s">
+                <div class="flex items-center justify-between mb-4">
+                  <div class="p-3 bg-gradient-to-br from-green-100 to-green-200 rounded-xl">
+                    <i class="fas fa-1 text-green-600 text-xl"></i>
+                  </div>
+                  <div class="text-right">
+                    <div class="text-xs text-gray-500">Menunggu</div>
+                    <div class="text-sm font-semibold text-green-600">Tahap Awal</div>
+                  </div>
+                </div>
+                <h3 class="text-gray-500 text-sm mb-2">Pending Tahap 1</h3>
+                <p class="text-2xl font-bold text-gray-800 mb-3">
+                  <%= new Intl.NumberFormat('id-ID', { style: 'currency' , currency: 'IDR' }).format(pending &&
+                    pending[1] ? pending[1] : 0) %>
+                </p>
+                <div class="progress-bar" style="width: 70%"></div>
+              </div>
+
+              <!-- Pending Tahap 2 -->
+              <div class="bg-white rounded-2xl shadow-lg p-6 card-hover animate-fadeIn" style="animation-delay: 0.2s">
+                <div class="flex items-center justify-between mb-4">
+                  <div class="p-3 bg-gradient-to-br from-green-200 to-green-300 rounded-xl">
+                    <i class="fas fa-2 text-green-700 text-xl"></i>
+                  </div>
+                  <div class="text-right">
+                    <div class="text-xs text-gray-500">Proses</div>
+                    <div class="text-sm font-semibold text-green-600">Tahap Menengah</div>
+                  </div>
+                </div>
+                <h3 class="text-gray-500 text-sm mb-2">Pending Tahap 2</h3>
+                <p class="text-2xl font-bold text-gray-800 mb-3">
+                  <%= new Intl.NumberFormat('id-ID', { style: 'currency' , currency: 'IDR' }).format(pending &&
+                    pending[2] ? pending[2] : 0) %>
+                </p>
+                <div class="progress-bar" style="width: 85%"></div>
+              </div>
+
+              <!-- Pending Tahap 3 -->
+              <div class="bg-white rounded-2xl shadow-lg p-6 card-hover animate-fadeIn" style="animation-delay: 0.3s">
+                <div class="flex items-center justify-between mb-4">
+                  <div class="p-3 bg-gradient-to-br from-green-300 to-green-400 rounded-xl">
+                    <i class="fas fa-3 text-green-800 text-xl"></i>
+                  </div>
+                  <div class="text-right">
+                    <div class="text-xs text-gray-500">Hampir Selesai</div>
+                    <div class="text-sm font-semibold text-green-600">Tahap Akhir</div>
+                  </div>
+                </div>
+                <h3 class="text-gray-500 text-sm mb-2">Pending Tahap 3</h3>
+                <p class="text-2xl font-bold text-gray-800 mb-3">
+                  <%= new Intl.NumberFormat('id-ID', { style: 'currency' , currency: 'IDR' }).format(pending &&
+                    pending[3] ? pending[3] : 0) %>
+                </p>
+                <div class="progress-bar" style="width: 95%"></div>
+              </div>
+            </section>
+
+            <!-- Summary & Withdraw Info -->
+            <section class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 mb-8">
+              <!-- Summary Card -->
+              <div class="bg-gradient-light-green rounded-2xl shadow-lg p-6 animate-fadeIn"
+                style="animation-delay: 0.4s">
+                <div class="flex items-center justify-between mb-6">
+                  <h2 class="text-xl font-bold text-gray-800 flex items-center gap-2">
+                    <i class="fas fa-chart-pie text-green-600"></i>
+                    Ringkasan Komisi
+                  </h2>
+                  <div class="px-3 py-1 bg-green-100 text-green-800 text-xs font-semibold rounded-full">
+                    Bulan Ini
+                  </div>
+                </div>
+
+                <div class="space-y-4">
+                  <div class="flex items-center justify-between p-4 bg-white/70 rounded-xl border border-green-100">
+                    <div class="flex items-center gap-3">
+                      <div
+                        class="w-10 h-10 bg-gradient-to-br from-amber-100 to-amber-200 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-clock text-amber-600"></i>
+                      </div>
+                      <div>
+                        <p class="text-sm text-gray-600">Total Pending</p>
+                        <p class="text-lg font-bold text-gray-800">
+                          <%= new Intl.NumberFormat('id-ID', { style: 'currency' , currency: 'IDR'
+                            }).format(totalPending || 0) %>
+                        </p>
+                      </div>
+                    </div>
+                    <div class="text-right">
+                      <span class="status-badge status-pending">
+                        <i class="fas fa-hourglass-half"></i>
+                        Pending
+                      </span>
+                    </div>
+                  </div>
+
+                  <div class="flex items-center justify-between p-4 bg-white/70 rounded-xl border border-green-100">
+                    <div class="flex items-center gap-3">
+                      <div
+                        class="w-10 h-10 bg-gradient-to-br from-green-100 to-green-200 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-check-circle text-green-600"></i>
+                      </div>
+                      <div>
+                        <p class="text-sm text-gray-600">Ready for Withdraw</p>
+                        <p class="text-lg font-bold text-green-600">
+                          <%= new Intl.NumberFormat('id-ID', { style: 'currency' , currency: 'IDR' }).format(totalReady
+                            || 0) %>
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      class="px-4 py-2 bg-gradient-green text-white font-semibold rounded-lg hover:opacity-90 transition flex items-center gap-2 animate-pulse-green">
+                      <i class="fas fa-download"></i>
+                      Withdraw
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Withdraw Info Card -->
+              <div class="bg-white rounded-2xl shadow-lg p-6 animate-fadeIn" style="animation-delay: 0.5s">
+                <div class="flex items-center justify-between mb-6">
+                  <h2 class="text-xl font-bold text-gray-800 flex items-center gap-2">
+                    <i class="fas fa-wallet text-green-600"></i>
+                    Informasi Withdraw
+                  </h2>
+                  <div class="w-10 h-10 bg-gradient-green rounded-lg flex items-center justify-center">
+                    <i class="fas fa-info-circle text-white"></i>
+                  </div>
+                </div>
+
+                <div class="space-y-4">
+                  <div class="flex items-center justify-between p-3 bg-green-50 rounded-lg">
+                    <div class="flex items-center gap-3">
+                      <i class="fas fa-coins text-green-600"></i>
+                      <div>
+                        <p class="text-sm text-gray-600">Available for Withdraw</p>
+                        <p class="font-bold text-green-700">
+                          <%= new Intl.NumberFormat('id-ID', { style: 'currency' , currency: 'IDR' }).format(totalReady
+                            || 0) %>
+                        </p>
+                      </div>
+                    </div>
+                    <i class="fas fa-chevron-right text-green-400"></i>
+                  </div>
+
+                  <div class="flex items-center justify-between p-3 bg-green-50 rounded-lg">
+                    <div class="flex items-center gap-3">
+                      <i class="fas fa-exclamation-circle text-amber-500"></i>
+                      <div>
+                        <p class="text-sm text-gray-600">Minimum Withdraw</p>
+                        <p class="font-bold text-gray-800">Rp 100.000</p>
+                      </div>
+                    </div>
+                    <span class="text-xs text-gray-500">Per Transaksi</span>
+                  </div>
+
+                  <div class="flex items-center justify-between p-3 bg-green-50 rounded-lg">
+                    <div class="flex items-center gap-3">
+                      <i class="fas fa-calendar-alt text-blue-500"></i>
+                      <div>
+                        <p class="text-sm text-gray-600">Next Payout Date</p>
+                        <p class="font-bold text-gray-800">28-30 setiap bulan</p>
+                      </div>
+                    </div>
+                    <div class="text-right">
+                      <div class="text-xs text-gray-500">Akan datang</div>
+                      <div class="text-sm font-semibold text-green-600">Dalam 5 hari</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div
+                  class="mt-6 p-4 bg-gradient-to-r from-green-500/10 to-green-600/10 rounded-xl border border-green-200">
+                  <p class="text-sm text-gray-700 flex items-center gap-2">
+                    <i class="fas fa-lightbulb text-green-500"></i>
+                    <span>Tips: Ajukan withdraw sebelum tanggal 25 untuk proses lebih cepat!</span>
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            <!-- Detail Per Transaksi -->
+            <section class="bg-white rounded-2xl shadow-lg p-4 sm:p-6 mb-8 animate-fadeIn" style="animation-delay: 0.6s">
+              <div class="flex flex-col md:flex-row md:items-center justify-between mb-6">
+                <div>
+                  <h2 class="text-xl font-bold text-gray-800 flex items-center gap-2">
+                    <i class="fas fa-list-alt text-green-600"></i>
+                    Detail Per Transaksi
+                  </h2>
+                  <p class="text-sm text-gray-500 mt-1">Monitor semua transaksi affiliate Anda</p>
+                </div>
+                <div class="flex gap-2 mt-3 md:mt-0">
+                  <button
+                    class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition flex items-center gap-2 text-sm">
+                    <i class="fas fa-filter"></i>
+                    Filter
+                  </button>
+                  <button
+                    class="px-4 py-2 bg-gradient-green text-white rounded-lg hover:opacity-90 transition flex items-center gap-2 text-sm">
+                    <i class="fas fa-download"></i>
+                    Export
+                  </button>
+                </div>
+              </div>
+
+              <div class="overflow-x-auto rounded-xl border border-gray-100 mt-2">
+                <table class="w-full min-w-full">
+                  <thead class="bg-gradient-to-r from-green-50 to-emerald-50">
+                    <tr>
+                      <th class="py-4 px-6 text-left font-semibold text-green-800">Trx ID</th>
+                      <th class="py-4 px-6 text-left font-semibold text-green-800">Amount</th>
+                      <th class="py-4 px-6 text-left font-semibold text-green-800">Tahap</th>
+                      <th class="py-4 px-6 text-left font-semibold text-green-800">Stage Status</th>
+                      <th class="py-4 px-6 text-left font-semibold text-green-800">Commission Status</th>
+                      <th class="py-4 px-6 text-left font-semibold text-green-800">Tanggal</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-gray-100">
+                    <% if (details && details.length> 0) { %>
+                      <% details.forEach(d=> { %>
+                        <tr class="hover:bg-green-50/50 transition-colors">
+                          <td class="py-4 px-6">
+                            <div class="font-medium text-gray-800">
+                              <%= d.transaction_code || d.transaction_id %>
+                            </div>
+                            <div class="text-xs text-gray-500 mt-1">ID: <%= d.id || 'N/A' %>
+                            </div>
+                          </td>
+                          <td class="py-4 px-6">
+                            <div class="font-bold text-gray-800">
+                              <%= new Intl.NumberFormat('id-ID', { style: 'currency' , currency: 'IDR'
+                                }).format(d.amount || 0) %>
+                            </div>
+                          </td>
+                          <td class="py-4 px-6">
+                            <div class="flex items-center gap-2">
+                              <div
+                                class="w-8 h-8 bg-gradient-to-br from-green-100 to-green-200 rounded-lg flex items-center justify-center font-bold text-green-700">
+                                <%= d.stage_number %>
+                              </div>
+                              <span class="font-medium">Tahap <%= d.stage_number %></span>
+                            </div>
+                          </td>
+                          <td class="py-4 px-6">
+                            <% if (d.stage_status==='pending' ) { %>
+                              <span class="status-badge status-pending">
+                                <i class="fas fa-clock"></i>
+                                <%= d.stage_status %>
+                              </span>
+                              <% } else if (d.stage_status==='completed' ) { %>
+                                <span class="status-badge status-completed">
+                                  <i class="fas fa-check-circle"></i>
+                                  <%= d.stage_status %>
+                                </span>
+                                <% } else { %>
+                                  <span class="status-badge status-ready">
+                                    <i class="fas fa-spinner"></i>
+                                    <%= d.stage_status %>
+                                  </span>
+                                  <% } %>
+                          </td>
+                          <td class="py-4 px-6">
+                            <% if (d.commission_status==='ready' ) { %>
+                              <span class="status-badge status-ready">
+                                <i class="fas fa-check"></i>
+                                <%= d.commission_status %>
+                              </span>
+                              <% } else { %>
+                                <span class="status-badge status-pending">
+                                  <i class="fas fa-hourglass-half"></i>
+                                  <%= d.commission_status %>
+                                </span>
+                                <% } %>
+                          </td>
+                          <td class="py-4 px-6">
+                            <div class="text-sm text-gray-800">
+                              <%= d.commission_created ? new Date(d.commission_created).toLocaleDateString('id-ID')
+                                : '-' %>
+                            </div>
+                            <div class="text-xs text-gray-500">
+                              <%= d.commission_created ? new Date(d.commission_created).toLocaleTimeString('id-ID') : ''
+                                %>
+                            </div>
+                          </td>
+                        </tr>
+                        <% }) %>
+                          <% } else { %>
+                            <tr>
+                              <td colspan="6" class="py-12 text-center">
+                                <div class="flex flex-col items-center justify-center">
+                                  <i class="fas fa-inbox text-gray-300 text-4xl mb-3"></i>
+                                  <p class="text-gray-500">Belum ada transaksi</p>
+                                  <p class="text-sm text-gray-400 mt-1">Mulai promosikan produk untuk mendapatkan
+                                    komisi!</p>
+                                </div>
+                              </td>
+                            </tr>
+                            <% } %>
+                  </tbody>
+                </table>
+              </div>
+
+              <% if (details && details.length> 0) { %>
+                <div class="flex items-center justify-between mt-6 pt-6 border-t border-gray-100">
+                  <p class="text-sm text-gray-500">
+                    Menampilkan <span class="font-semibold">
+                      <%= details.length %>
+                    </span> transaksi
+                  </p>
+                  <div class="flex gap-2">
+                    <button
+                      class="w-10 h-10 flex items-center justify-center rounded-lg border border-gray-200 hover:bg-gray-50">
+                      <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <button class="w-10 h-10 flex items-center justify-center rounded-lg bg-gradient-green text-white">
+                      1
+                    </button>
+                    <button
+                      class="w-10 h-10 flex items-center justify-center rounded-lg border border-gray-200 hover:bg-gray-50">
+                      2
+                    </button>
+                    <button
+                      class="w-10 h-10 flex items-center justify-center rounded-lg border border-gray-200 hover:bg-gray-50">
+                      <i class="fas fa-chevron-right"></i>
+                    </button>
+                  </div>
+                </div>
+                <% } %>
+            </section>
+
+            <!-- Riwayat Withdraw -->
+            <section class="bg-white rounded-2xl shadow-lg p-4 sm:p-6 animate-fadeIn mt-8" style="animation-delay: 0.7s">
+              <div class="flex items-center justify-between mb-6">
+                <h2 class="text-xl font-bold text-gray-800 flex items-center gap-2">
+                  <i class="fas fa-history text-green-600"></i>
+                  Riwayat Withdraw
+                </h2>
+                <a href="/affiliate/riwayat-withdraw"
+                  class="text-sm font-semibold text-green-600 hover:text-green-700 flex items-center gap-1">
+                  Lihat Semua
+                  <i class="fas fa-arrow-right"></i>
+                </a>
+              </div>
+
+              <% if (withdraws && withdraws.length) { %>
+                <div class="space-y-4">
+                  <% withdraws.forEach(w=> { %>
+                    <div
+                      class="flex items-center justify-between p-4 rounded-xl border border-gray-100 hover:border-green-200 hover:bg-green-50/30 transition-colors">
+                      <div class="flex items-center gap-4">
+                        <div
+                          class="w-12 h-12 rounded-xl bg-gradient-to-br from-green-100 to-emerald-100 flex items-center justify-center">
+                          <i class="fas fa-money-bill-wave text-green-600"></i>
+                        </div>
+                        <div>
+                          <p class="font-semibold text-gray-800">
+                            <%= w.code %>
+                          </p>
+                          <p class="text-sm text-gray-500 flex items-center gap-2 mt-1">
+                            <i class="far fa-clock"></i>
+                            <%= new Date(w.created_at).toLocaleDateString('id-ID', { weekday: 'long' , year: 'numeric' ,
+                              month: 'long' , day: 'numeric' }) %>
+                          </p>
+                        </div>
+                      </div>
+
+                      <div class="text-right">
+                        <p class="text-lg font-bold text-gray-800">
+                          <%= new Intl.NumberFormat('id-ID', { style: 'currency' , currency: 'IDR' }).format(w.amount ||
+                            0) %>
+                        </p>
+                        <% if (w.status==='completed' ) { %>
+                          <span class="status-badge status-ready mt-2">
+                            <i class="fas fa-check-circle"></i>
+                            <%= w.status %>
+                          </span>
+                          <% } else if (w.status==='pending' ) { %>
+                            <span class="status-badge status-pending mt-2">
+                              <i class="fas fa-clock"></i>
+                              <%= w.status %>
+                            </span>
+                            <% } else { %>
+                              <span class="status-badge bg-gray-100 text-gray-700 mt-2">
+                                <%= w.status %>
+                              </span>
+                              <% } %>
+                      </div>
+                    </div>
+                    <% }) %>
+                </div>
+                <% } else { %>
+                  <div class="text-center py-12">
+                    <div
+                      class="w-20 h-20 mx-auto mb-4 bg-gradient-to-br from-gray-100 to-gray-200 rounded-full flex items-center justify-center">
+                      <i class="fas fa-wallet text-gray-400 text-2xl"></i>
+                    </div>
+                    <p class="text-gray-500">Belum ada riwayat withdraw</p>
+                    <p class="text-sm text-gray-400 mt-1">Mulai withdraw komisi Anda yang sudah ready!</p>
+                    <button
+                      class="mt-4 px-6 py-2 bg-gradient-green text-white font-semibold rounded-lg hover:opacity-90 transition">
+                      Ajukan Withdraw Pertama
+                    </button>
+                  </div>
+                  <% } %>
+            </section>
+
+            <!-- Quick Stats Footer -->
+            <div class="mt-8 p-4 sm:p-6 bg-gradient-to-r from-green-50 to-emerald-50 rounded-2xl border border-green-200">
+              <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="text-center">
+                  <p class="text-2xl font-bold text-green-700">128</p>
+                  <p class="text-sm text-gray-600">Total Transaksi</p>
+                </div>
+                <div class="text-center">
+                  <p class="text-2xl font-bold text-green-700">45.7JT</p>
+                  <p class="text-sm text-gray-600">Total Komisi</p>
+                </div>
+                <div class="text-center">
+                  <p class="text-2xl font-bold text-green-700">89%</p>
+                  <p class="text-sm text-gray-600">Success Rate</p>
+                </div>
+                <div class="text-center">
+                  <p class="text-2xl font-bold text-green-700">4.8</p>
+                  <p class="text-sm text-gray-600">Avg. Rating</p>
+                </div>
+              </div>
+            </div>
+      </main>
+
+      <script>
+        // Animasi untuk elemen yang masuk viewport
+        const observerOptions = {
+          threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('animate-fadeIn');
+            }
+          });
+        }, observerOptions);
+
+        // Observe semua elemen dengan kelas animate-on-scroll
+        document.querySelectorAll('.animate-fadeIn').forEach(el => {
+          observer.observe(el);
+        });
+
+        // Efek hover untuk semua cards
+        document.querySelectorAll('.card-hover').forEach(card => {
+          card.addEventListener('mouseenter', function () {
+            this.style.transform = 'translateY(-5px)';
+          });
+          card.addEventListener('mouseleave', function () {
+            this.style.transform = 'translateY(0)';
+          });
+        });
+
+        // Tooltip untuk status badges
+        document.querySelectorAll('.status-badge').forEach(badge => {
+          badge.addEventListener('mouseenter', function () {
+            const status = this.textContent.trim();
+            let tooltipText = '';
+
+            switch (status) {
+              case 'pending':
+                tooltipText = 'Komisi sedang diproses';
+                break;
+              case 'ready':
+                tooltipText = 'Komisi siap ditarik';
+                break;
+              case 'completed':
+                tooltipText = 'Komisi telah dibayarkan';
+                break;
+            }
+
+            if (tooltipText) {
+              this.setAttribute('title', tooltipText);
+            }
+          });
+        });
+      </script>
+</body>
+
+</html>
