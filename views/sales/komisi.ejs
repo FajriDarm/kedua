@@ -1,0 +1,214 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Approval Komisi - Affillink</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    ::-webkit-scrollbar { width: 10px; background: #e3f2fd; }
+    ::-webkit-scrollbar-thumb { background: linear-gradient(135deg, #1976D2 0%, #4CAF50 100%); border-radius: 8px; }
+    body { scrollbar-color: #1976D2 #e3f2fd; scrollbar-width: thin; font-family: 'Poppins', sans-serif; }
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+    .gradient-bg { background: linear-gradient(135deg, #1976D2 0%, #4CAF50 100%); }
+    .gradient-blue { background: linear-gradient(135deg, #1976D2 0%, #64B5F6 100%); }
+    .gradient-light-blue { background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%); }
+    .animate-fadeIn { animation: fadeIn 0.6s ease-out forwards; }
+    .animate-slideInLeft { animation: slideInLeft 0.5s ease-out forwards; }
+    .card-hover { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+    .card-hover:hover { transform: translateY(-5px); box-shadow: 0 20px 40px rgba(33, 150, 243, 0.15); }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideInLeft { from { opacity: 0; transform: translateX(-30px); } to { opacity: 1; transform: translateX(0); } }
+    .sidebar { position: fixed; left: 0; top: 0; height: 100vh; width: 16rem; z-index: 40; }
+    .main-content { margin-left: 16rem; padding-top: 5.5rem; }
+    @media (max-width: 768px) { .sidebar { width: 100%; height: auto; position: relative; } .main-content { margin-left: 0; padding-top: 1rem; } }
+  </style>
+</head>
+<body class="bg-gray-50">
+  <%- include('../navbar/navbar') %>
+  <%- include('../sidebar/sales') %>
+  <main class="main-content p-4 sm:p-6 bg-gray-50 min-h-screen" style="padding-top:7.5rem;">
+    <div class="mb-8 animate-fadeIn">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-bold text-gray-800">Approval Komisi</h1>
+          <p class="text-gray-600 mt-1 flex items-center gap-2 text-xs sm:text-base">
+            <i class="fas fa-hand-holding-usd text-green-500"></i>
+            <span>Kelola semua approval komisi</span>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <% if (typeof error !== 'undefined') { %>
+      <div class="mb-6 bg-red-50 border-l-4 border-red-500 p-4 rounded-lg animate-slideInLeft">
+        <div class="flex items-center gap-3">
+          <i class="fas fa-exclamation-circle text-red-500 text-xl"></i>
+          <div>
+            <p class="font-medium text-red-800">Error</p>
+            <p class="text-red-600 text-sm mt-1">
+              <%= error %>
+            </p>
+          </div>
+        </div>
+      </div>
+    <% } %>
+
+    <!-- Stats Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 mb-8">
+      <div class="bg-white rounded-2xl shadow-lg p-6 card-hover animate-fadeIn" style="animation-delay: 0.1s">
+        <div class="flex items-center justify-between mb-4">
+          <div class="p-3 bg-gradient-to-br from-blue-100 to-blue-200 rounded-xl">
+            <i class="fas fa-coins text-blue-600 text-xl"></i>
+          </div>
+          <div class="text-right">
+            <div class="text-xs text-gray-500">Total Commissions</div>
+            <div class="text-sm font-semibold text-blue-600">All Time</div>
+          </div>
+        </div>
+        <h3 class="text-gray-500 text-sm mb-2">Total Commissions</h3>
+        <p class="text-2xl font-bold text-gray-800 mb-3">
+          <%= totalCommissions || 0 %>
+        </p>
+      </div>
+      <div class="bg-white rounded-2xl shadow-lg p-6 card-hover animate-fadeIn" style="animation-delay: 0.2s">
+        <div class="flex items-center justify-between mb-4">
+          <div class="p-3 bg-gradient-to-br from-yellow-100 to-yellow-200 rounded-xl">
+            <i class="fas fa-hourglass-half text-yellow-600 text-xl"></i>
+          </div>
+          <div class="text-right">
+            <div class="text-xs text-gray-500">In Review</div>
+            <div class="text-sm font-semibold text-yellow-600">All Time</div>
+          </div>
+        </div>
+        <h3 class="text-gray-500 text-sm mb-2">In Review</h3>
+        <p class="text-2xl font-bold text-gray-800 mb-3">
+          <%= commissions.filter(c => c.stage_status === 'in_review').length %>
+        </p>
+      </div>
+      <div class="bg-white rounded-2xl shadow-lg p-6 card-hover animate-fadeIn" style="animation-delay: 0.3s">
+        <div class="flex items-center justify-between mb-4">
+          <div class="p-3 bg-gradient-to-br from-green-100 to-green-200 rounded-xl">
+            <i class="fas fa-check-circle text-green-600 text-xl"></i>
+          </div>
+          <div class="text-right">
+            <div class="text-xs text-gray-500">Approved</div>
+            <div class="text-sm font-semibold text-green-600">All Time</div>
+          </div>
+        </div>
+        <h3 class="text-gray-500 text-sm mb-2">Approved</h3>
+        <p class="text-2xl font-bold text-gray-800 mb-3">
+          <%= commissions.filter(c => c.stage_status === 'approved').length %>
+        </p>
+      </div>
+      <div class="bg-white rounded-2xl shadow-lg p-6 card-hover animate-fadeIn" style="animation-delay: 0.4s">
+        <div class="flex items-center justify-between mb-4">
+          <div class="p-3 bg-gradient-to-br from-red-100 to-red-200 rounded-xl">
+            <i class="fas fa-times-circle text-red-600 text-xl"></i>
+          </div>
+          <div class="text-right">
+            <div class="text-xs text-gray-500">Rejected</div>
+            <div class="text-sm font-semibold text-red-600">All Time</div>
+          </div>
+        </div>
+        <h3 class="text-gray-500 text-sm mb-2">Rejected</h3>
+        <p class="text-2xl font-bold text-gray-800 mb-3">
+          <%= commissions.filter(c => c.stage_status === 'rejected').length %>
+        </p>
+      </div>
+    </section>
+
+    <!-- Commissions List -->
+    <section class="bg-white rounded-2xl shadow-lg p-4 sm:p-6 animate-fadeIn">
+      <div class="flex flex-col md:flex-row md:items-center justify-between mb-6">
+        <div>
+          <h2 class="text-xl font-bold text-gray-800 flex items-center gap-2">
+            <i class="fas fa-list text-blue-600"></i>
+            All Commissions
+          </h2>
+          <p class="text-sm text-gray-500 mt-1">Daftar seluruh komisi yang masuk sistem</p>
+        </div>
+      </div>
+      <% if (commissions && commissions.length > 0) { %>
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+              <tr>
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Transaction</th>
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Affiliate</th>
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Customer</th>
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Stage</th>
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Amount</th>
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Stage Status</th>
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Commission Status</th>
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Reviewed By</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200">
+              <% commissions.forEach(commission => { %>
+                <tr class="hover:bg-blue-50/50 transition-colors">
+                  <td class="px-4 py-3 text-sm">
+                    <div class="font-semibold"><%= commission.transaction_code %></div>
+                    <div class="text-xs text-gray-500"><%= new Date(commission.commission_date).toLocaleDateString('id-ID') %></div>
+                  </td>
+                  <td class="px-4 py-3 text-sm"><%= commission.affiliate_name %></td>
+                  <td class="px-4 py-3 text-sm"><%= commission.customer_name %></td>
+                  <td class="px-4 py-3 text-sm">
+                    <span class="px-2 py-1 text-xs rounded bg-purple-100 text-purple-800">
+                      Stage <%= commission.stage_number %>
+                    </span>
+                  </td>
+                  <td class="px-4 py-3 text-sm font-semibold">Rp <%= Number(commission.amount).toLocaleString('id-ID') %></td>
+                  <td class="px-4 py-3 text-sm">
+                    <span class="px-2 py-1 text-xs rounded 
+                      <%= commission.stage_status === 'approved' ? 'bg-green-100 text-green-800' : 
+                         commission.stage_status === 'rejected' ? 'bg-red-100 text-red-800' : 
+                         'bg-yellow-100 text-yellow-800' %>">
+                      <%= commission.stage_status.toUpperCase() %>
+                    </span>
+                  </td>
+                  <td class="px-4 py-3 text-sm">
+                    <span class="px-2 py-1 text-xs rounded 
+                      <%= commission.commission_status === 'ready_for_withdraw' ? 'bg-green-100 text-green-800' : 
+                         commission.commission_status === 'paid' ? 'bg-blue-100 text-blue-800' : 
+                         'bg-gray-100 text-gray-800' %>">
+                      <%= commission.commission_status.toUpperCase() %>
+                    </span>
+                  </td>
+                  <td class="px-4 py-3 text-sm text-gray-600">
+                    <%= commission.reviewed_by_name || '-' %>
+                  </td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <div class="p-8 text-center text-gray-500">
+          <i class="fas fa-inbox text-4xl mb-3 text-gray-300"></i>
+          <p>Tidak ada data komisi</p>
+        </div>
+      <% } %>
+    </section>
+  </main>
+
+  <script>
+    // Animasi untuk elemen yang masuk viewport
+    const observerOptions = { threshold: 0.1 };
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('animate-fadeIn');
+        }
+      });
+    }, observerOptions);
+    document.querySelectorAll('.animate-fadeIn').forEach(el => { observer.observe(el); });
+    document.querySelectorAll('.card-hover').forEach(card => {
+      card.addEventListener('mouseenter', function () { this.style.transform = 'translateY(-5px)'; });
+      card.addEventListener('mouseleave', function () { this.style.transform = 'translateY(0)'; });
+    });
+  </script>
+</body>
+</html>

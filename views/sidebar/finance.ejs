@@ -1,159 +1,124 @@
-<!DOCTYPE html>
-<html lang="id">
-
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Finance Dashboard</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <style>
-    .sidebar {
-      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-      border-right: 1px solid #e2e8f0;
-    }
-    .nav-item {
-      position: relative;
-      transition: all 0.3s ease;
-      border-radius: 8px;
-    }
-    .nav-item::before {
-      content: '';
-      position: absolute;
-      left: 0;
-      top: 0;
-      height: 100%;
-      width: 4px;
-      background: linear-gradient(to bottom, #10b981, #059669);
-      transform: scaleY(0);
-      transition: transform 0.3s ease;
-      border-radius: 0 4px 4px 0;
-    }
-    .nav-item:hover::before {
-      transform: scaleY(1);
-    }
-    .nav-item:hover {
-      background-color: #f0fdf4;
-      transform: translateX(4px);
-    }
-    .nav-item.active {
-      background: linear-gradient(90deg, #f0fdf4 0%, #dcfce7 100%);
-    }
-    .nav-item.active::before {
-      transform: scaleY(1);
-    }
-    .nav-icon {
-      width: 36px;
-      height: 36px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 8px;
-      background: #f0fdf4;
-      color: #10b981;
-      font-size: 16px;
-      transition: all 0.3s ease;
-    }
-    .nav-item:hover .nav-icon {
-      background: linear-gradient(135deg, #10b981, #059669);
-      color: white;
-      transform: scale(1.05);
-    }
-    .nav-item.active .nav-icon {
-      background: linear-gradient(135deg, #10b981, #059669);
-      color: white;
-    }
-    .nav-text {
-      color: #334155;
-      font-weight: 500;
-      font-size: 14px;
-      letter-spacing: 0.01em;
-    }
-    .nav-item:hover .nav-text {
-      color: #065f46;
-    }
-    .nav-item.active .nav-text {
-      color: #065f46;
-      font-weight: 600;
-    }
-    .divider {
-      height: 1px;
-      background: linear-gradient(90deg, transparent, #e2e8f0, transparent);
-      margin: 12px 0;
-    }
-  </style>
-</head>
-
-<body>
-  <!-- Sidebar -->
-  <aside class="sidebar w-64 h-screen flex flex-col" style="padding-top:6rem;">
-    <!-- Navigation -->
-    <nav class="flex-1 p-6 overflow-y-auto">
-      <div class="space-y-1">
-        <!-- Dashboard -->
-        <a href="/finance/dashboard" class="nav-item active flex items-center gap-3 p-3">
-          <div class="nav-icon">
-            <i class="fas fa-tachometer-alt"></i>
-          </div>
-          <span class="nav-text">Dashboard</span>
-        </a>
-        <!-- Verifikasi Pembayaran DP -->
-        <a href="/finance/verifikasi-dp" class="nav-item flex items-center gap-3 p-3">
-          <div class="nav-icon">
-            <i class="fas fa-receipt"></i>
-          </div>
-          <span class="nav-text">Verifikasi Pembayaran DP</span>
-        </a>
-        <!-- Proses Payout -->
-        <a href="/finance/payout" class="nav-item flex items-center gap-3 p-3">
-          <div class="nav-icon">
-            <i class="fas fa-wallet"></i>
-          </div>
-          <span class="nav-text">Proses Payout</span>
-        </a>
-        <!-- Rekonsiliasi Keuangan -->
-        <a href="/finance/rekonsiliasi" class="nav-item flex items-center gap-3 p-3">
-          <div class="nav-icon">
-            <i class="fas fa-balance-scale"></i>
-          </div>
-          <span class="nav-text">Rekonsiliasi Keuangan</span>
-        </a>
-        <!-- Laporan Payout -->
-        <a href="/finance/laporan" class="nav-item flex items-center gap-3 p-3">
-          <div class="nav-icon">
-            <i class="fas fa-file-invoice-dollar"></i>
-          </div>
-          <span class="nav-text">Laporan Payout</span>
-        </a>
-        <!-- Riwayat Transaksi Keuangan -->
-        <a href="/finance/riwayat" class="nav-item flex items-center gap-3 p-3">
-          <div class="nav-icon">
-            <i class="fas fa-history"></i>
-          </div>
-          <span class="nav-text">Riwayat Transaksi Keuangan</span>
-        </a>
-      </div>
-    </nav>
-    <!-- Footer -->
-    <div class="p-5 border-t border-gray-200">
-      <div class="text-center">
-        <div class="text-xs text-gray-400">Finance System v1.0</div>
-      </div>
+<style>
+  .sidebar {
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    border-right: 1px solid #e2e8f0;
+  }
+  .nav-item {
+    position: relative;
+    transition: all 0.3s ease;
+    border-radius: 8px;
+  }
+  .nav-item::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    width: 4px;
+    background: linear-gradient(to bottom, #10b981, #059669);
+    transform: scaleY(0);
+    transition: transform 0.3s ease;
+    border-radius: 0 4px 4px 0;
+  }
+  .nav-item:hover::before {
+    transform: scaleY(1);
+  }
+  .nav-item:hover {
+    background-color: #f0fdf4;
+    transform: translateX(4px);
+  }
+  .nav-item.active {
+    background: linear-gradient(90deg, #f0fdf4 0%, #dcfce7 100%);
+  }
+  .nav-item.active::before {
+    transform: scaleY(1);
+  }
+  .nav-icon {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background: #f0fdf4;
+    color: #10b981;
+    font-size: 16px;
+    transition: all 0.3s ease;
+  }
+  .nav-item:hover .nav-icon {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white;
+    transform: scale(1.05);
+  }
+  .nav-item.active .nav-icon {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white;
+  }
+  .nav-text {
+    color: #334155;
+    font-weight: 500;
+    font-size: 14px;
+    letter-spacing: 0.01em;
+  }
+  .nav-item:hover .nav-text {
+    color: #065f46;
+  }
+  .nav-item.active .nav-text {
+    color: #065f46;
+    font-weight: 600;
+  }
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #e2e8f0, transparent);
+    margin: 12px 0;
+  }
+</style>
+<!-- Sidebar Partial for Finance -->
+<aside class="sidebar w-64 h-screen flex flex-col" style="padding-top:6rem;">
+  <nav class="flex-1 p-6 overflow-y-auto">
+    <div class="space-y-1">
+      <!-- Dashboard -->
+      <a href="/dashboard_finance" class="nav-item <%= (activeMenu === 'dashboard') ? 'active' : '' %> flex items-center gap-3 p-3">
+        <div class="nav-icon">
+          <i class="fas fa-tachometer-alt"></i>
+        </div>
+        <span class="nav-text">Dashboard</span>
+      </a>
+      <div class="divider"></div>
+      <!-- Verifikasi Pembayaran DP -->
+      <a href="/finance/dp-verification" class="nav-item <%= (activeMenu === 'dp') ? 'active' : '' %> flex items-center gap-3 p-3">
+        <div class="nav-icon">
+          <i class="fas fa-receipt"></i>
+        </div>
+        <span class="nav-text">Verifikasi DP</span>
+      </a>
+      <!-- Withdraw Requests -->
+      <a href="/finance/withdrawals" class="nav-item <%= (activeMenu === 'withdrawals') ? 'active' : '' %> flex items-center gap-3 p-3">
+        <div class="nav-icon">
+          <i class="fas fa-money-check-alt"></i>
+        </div>
+        <span class="nav-text">Withdraw Requests</span>
+      </a>
+      <!-- Payout Batches -->
+      <a href="/finance/payout-batches" class="nav-item <%= (activeMenu === 'payout') ? 'active' : '' %> flex items-center gap-3 p-3">
+        <div class="nav-icon">
+          <i class="fas fa-wallet"></i>
+        </div>
+        <span class="nav-text">Payout Batches</span>
+      </a>
+      <div class="divider"></div>
+      <!-- Reports -->
+      <a href="#" onclick="alert('Fitur laporan akan segera tersedia')" class="nav-item flex items-center gap-3 p-3">
+        <div class="nav-icon">
+          <i class="fas fa-file-invoice-dollar"></i>
+        </div>
+        <span class="nav-text">Laporan Keuangan</span>
+      </a>
     </div>
-  </aside>
-  <script>
-    // Add click interaction to nav items
-    document.querySelectorAll('.nav-item').forEach(item => {
-      item.addEventListener('click', function (e) {
-        e.preventDefault();
-        // Remove active class from all items
-        document.querySelectorAll('.nav-item').forEach(i => {
-          i.classList.remove('active');
-        });
-        // Add active class to clicked item
-        this.classList.add('active');
-      });
-    });
-  </script>
-</body>
-</html>
+  </nav>
+  <div class="p-5 border-t border-gray-200">
+    <div class="text-center">
+      <div class="text-xs text-gray-400">Finance System v1.0</div>
+    </div>
+  </div>
+</aside>

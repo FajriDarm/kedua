@@ -1,23 +1,360 @@
-<%- include('../navbar/navbar') %>
-<%- include('../sidebar/finance') %>
-<main class="flex-1 p-8 bg-gray-50 min-h-screen" style="padding-top:5.5rem; margin-left:16rem;">
-  <header class="flex items-center justify-between mb-6">
-    <h1 class="text-2xl font-bold">Finance Dashboard</h1>
-    <div class="text-sm text-gray-600">Payouts & Reconciliation</div>
-  </header>
-  <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
-    <div class="bg-white p-4 rounded shadow">
-      Total Payout<br /><strong>Rp 42.000.000</strong>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Finance - Affillink</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    ::-webkit-scrollbar { width: 10px; background: #e3f2fd; }
+    ::-webkit-scrollbar-thumb { background: linear-gradient(135deg, #1976D2 0%, #4CAF50 100%); border-radius: 8px; }
+    body { scrollbar-color: #1976D2 #e3f2fd; scrollbar-width: thin; font-family: 'Poppins', sans-serif; }
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+    .gradient-bg { background: linear-gradient(135deg, #1976D2 0%, #4CAF50 100%); }
+    .gradient-blue { background: linear-gradient(135deg, #1976D2 0%, #64B5F6 100%); }
+    .gradient-light-blue { background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%); }
+    .animate-fadeIn { animation: fadeIn 0.6s ease-out forwards; }
+    .animate-slideInLeft { animation: slideInLeft 0.5s ease-out forwards; }
+    .card-hover { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+    .card-hover:hover { transform: translateY(-5px); box-shadow: 0 20px 40px rgba(33, 150, 243, 0.15); }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideInLeft { from { opacity: 0; transform: translateX(-30px); } to { opacity: 1; transform: translateX(0); } }
+    .sidebar { position: fixed; left: 0; top: 0; height: 100vh; width: 16rem; z-index: 40; }
+    .main-content { margin-left: 16rem; padding-top: 5.5rem; }
+    @media (max-width: 768px) { .sidebar { width: 100%; height: auto; position: relative; } .main-content { margin-left: 0; padding-top: 1rem; } }
+  </style>
+</head>
+<body class="bg-gray-50">
+  <%- include('../navbar/navbar') %>
+  <%- include('../sidebar/finance') %>
+  <main class="main-content p-4 sm:p-6 bg-gray-50 min-h-screen" style="padding-top:7.5rem;">
+    <div class="mb-8 animate-fadeIn">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-bold text-gray-800">Dashboard Finance</h1>
+          <p class="text-gray-600 mt-1 flex items-center gap-2 text-xs sm:text-base">
+            <i class="fas fa-wallet text-blue-500"></i>
+            <span>Pantau dan kelola payout, withdraw, dan batch finance</span>
+          </p>
+        </div>
+      </div>
     </div>
-    <div class="bg-white p-4 rounded shadow">
-      Pending<br /><strong>5</strong>
-    </div>
-    <div class="bg-white p-4 rounded shadow">
-      Last Reconciled<br /><strong>2 hari lalu</strong>
-    </div>
-  </section>
-  <section class="mt-6 bg-white p-4 rounded shadow">
-    <h2 class="font-semibold mb-3">Finance Analytics</h2>
-    <p>Grafik demo pembayaran & aliran dana</p>
-  </section>
-</main>
+
+    <% if (typeof error !== 'undefined') { %>
+      <div class="mb-6 bg-red-50 border-l-4 border-red-500 p-4 rounded-lg animate-slideInLeft">
+        <div class="flex items-center gap-3">
+          <i class="fas fa-exclamation-circle text-red-500 text-xl"></i>
+          <div>
+            <p class="font-medium text-red-800">Error</p>
+            <p class="text-red-600 text-sm mt-1">
+              <%= error %>
+            </p>
+          </div>
+        </div>
+      </div>
+    <% } %>
+
+    <% if (alerts && alerts.length > 0) { %>
+      <div class="mb-6 space-y-2 animate-fadeIn">
+        <% alerts.forEach(alert => { %>
+          <div class="p-4 rounded <%= alert.type === 'warning' ? 'bg-yellow-100 text-yellow-800' : alert.type === 'info' ? 'bg-blue-100 text-blue-800' : 'bg-green-100 text-green-800' %>">
+            <%= alert.message %>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+
+    <!-- Stats Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 mb-8">
+      <div class="bg-white rounded-2xl shadow-lg p-6 card-hover animate-fadeIn" style="animation-delay: 0.1s">
+        <div class="flex items-center justify-between mb-4">
+          <div class="p-3 bg-gradient-to-br from-blue-100 to-blue-200 rounded-xl">
+            <i class="fas fa-money-bill-wave text-blue-600 text-xl"></i>
+          </div>
+          <div class="text-right">
+            <div class="text-xs text-gray-500">Total Payout</div>
+            <div class="text-sm font-semibold text-blue-600">All Time</div>
+          </div>
+        </div>
+        <h3 class="text-gray-500 text-sm mb-2">Total Payout</h3>
+        <p class="text-2xl font-bold text-gray-800 mb-3">
+          Rp <%= Number(stats.totalPaid).toLocaleString('id-ID') %>
+        </p>
+      </div>
+      <div class="bg-white rounded-2xl shadow-lg p-6 card-hover animate-fadeIn" style="animation-delay: 0.2s">
+        <div class="flex items-center justify-between mb-4">
+          <div class="p-3 bg-gradient-to-br from-green-100 to-green-200 rounded-xl">
+            <i class="fas fa-check-circle text-green-600 text-xl"></i>
+          </div>
+          <div class="text-right">
+            <div class="text-xs text-gray-500">Ready for Payout</div>
+            <div class="text-sm font-semibold text-green-600">All Time</div>
+          </div>
+        </div>
+        <h3 class="text-gray-500 text-sm mb-2">Ready for Payout</h3>
+        <p class="text-2xl font-bold text-gray-800 mb-3">
+          Rp <%= Number(stats.totalReadyForPayout).toLocaleString('id-ID') %>
+        </p>
+        <div class="text-xs text-gray-500"><%= stats.readyForWithdraw %> komisi</div>
+      </div>
+      <div class="bg-white rounded-2xl shadow-lg p-6 card-hover animate-fadeIn" style="animation-delay: 0.3s">
+        <div class="flex items-center justify-between mb-4">
+          <div class="p-3 bg-gradient-to-br from-yellow-100 to-yellow-200 rounded-xl">
+            <i class="fas fa-hourglass-half text-yellow-600 text-xl"></i>
+          </div>
+          <div class="text-right">
+            <div class="text-xs text-gray-500">Pending DP Verification</div>
+            <div class="text-sm font-semibold text-yellow-600">All Time</div>
+          </div>
+        </div>
+        <h3 class="text-gray-500 text-sm mb-2">Pending DP Verification</h3>
+        <p class="text-2xl font-bold text-gray-800 mb-3">
+          Rp <%= Number(stats.pendingDpAmount).toLocaleString('id-ID') %>
+        </p>
+        <div class="text-xs text-gray-500"><%= stats.pendingDpVerification %> transaksi</div>
+      </div>
+      <div class="bg-white rounded-2xl shadow-lg p-6 card-hover animate-fadeIn" style="animation-delay: 0.4s">
+        <div class="flex items-center justify-between mb-4">
+          <div class="p-3 bg-gradient-to-br from-purple-100 to-purple-200 rounded-xl">
+            <i class="fas fa-wallet text-purple-600 text-xl"></i>
+          </div>
+          <div class="text-right">
+            <div class="text-xs text-gray-500">Pending Withdrawals</div>
+            <div class="text-sm font-semibold text-purple-600">All Time</div>
+          </div>
+        </div>
+        <h3 class="text-gray-500 text-sm mb-2">Pending Withdrawals</h3>
+        <p class="text-2xl font-bold text-gray-800 mb-3">
+          Rp <%= Number(stats.pendingWithdrawAmount).toLocaleString('id-ID') %>
+        </p>
+        <div class="text-xs text-gray-500"><%= stats.pendingWithdrawals %> request</div>
+      </div>
+    </section>
+
+    <!-- Monthly Summary & Quick Actions -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 mb-8">
+      <div class="bg-gradient-light-blue rounded-2xl shadow-lg p-6 animate-fadeIn" style="animation-delay: 0.5s">
+        <div class="flex items-center justify-between mb-6">
+          <h2 class="text-xl font-bold text-gray-800 flex items-center gap-2">
+            <i class="fas fa-chart-pie text-blue-600"></i>
+            Ringkasan Bulanan
+          </h2>
+          <div class="px-3 py-1 bg-blue-100 text-blue-800 text-xs font-semibold rounded-full">
+            Bulan Ini
+          </div>
+        </div>
+        <div class="space-y-4">
+          <div class="flex items-center justify-between p-4 bg-white/70 rounded-xl border border-blue-100">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 bg-gradient-to-br from-green-100 to-green-200 rounded-lg flex items-center justify-center">
+                <i class="fas fa-check-circle text-green-600"></i>
+              </div>
+              <div>
+                <p class="text-sm text-gray-600">Paid This Month</p>
+                <p class="text-lg font-bold text-gray-800">Rp <%= Number(stats.paidThisMonth).toLocaleString('id-ID') %></p>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between p-4 bg-white/70 rounded-xl border border-blue-100">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 bg-gradient-to-br from-blue-100 to-blue-200 rounded-lg flex items-center justify-center">
+                <i class="fas fa-wallet text-blue-600"></i>
+              </div>
+              <div>
+                <p class="text-sm text-gray-600">Ready This Month</p>
+                <p class="text-lg font-bold text-blue-600">Rp <%= Number(stats.readyThisMonth).toLocaleString('id-ID') %></p>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between p-4 bg-white/70 rounded-xl border border-blue-100">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 bg-gradient-to-br from-purple-100 to-purple-200 rounded-lg flex items-center justify-center">
+                <i class="fas fa-coins text-purple-600"></i>
+              </div>
+              <div>
+                <p class="text-sm text-gray-600">Total Withdrawn</p>
+                <p class="text-lg font-bold text-purple-600">Rp <%= Number(stats.totalWithdrawn).toLocaleString('id-ID') %></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="bg-white rounded-2xl shadow-lg p-6 animate-fadeIn" style="animation-delay: 0.6s">
+        <h3 class="font-semibold mb-3">Quick Actions</h3>
+        <div class="space-y-2">
+          <a href="/finance/dp-verification" class="block p-3 bg-yellow-50 hover:bg-yellow-100 rounded text-yellow-700">
+            <div class="font-semibold">Verifikasi DP</div>
+            <div class="text-sm">Review pembayaran DP customer</div>
+          </a>
+          <a href="/finance/payout-batches" class="block p-3 bg-green-50 hover:bg-green-100 rounded text-green-700">
+            <div class="font-semibold">Payout Batches</div>
+            <div class="text-sm">Kelola batch payout akhir bulan</div>
+          </a>
+          <a href="/finance/withdrawals" class="block p-3 bg-purple-50 hover:bg-purple-100 rounded text-purple-700">
+            <div class="font-semibold">Withdraw Requests</div>
+            <div class="text-sm">Proses permintaan withdraw</div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pending DP Verifications -->
+    <section class="bg-white rounded-2xl shadow-lg p-4 sm:p-6 mb-8 animate-fadeIn" style="animation-delay: 0.7s">
+      <div class="flex justify-between items-center mb-3">
+        <h2 class="font-semibold text-xl text-gray-800 flex items-center gap-2"><i class="fas fa-hourglass-half text-yellow-600"></i>Pending DP Verifications</h2>
+        <a href="/finance/dp-verification" class="text-sm text-blue-600 hover:underline">View All →</a>
+      </div>
+      <% if (pendingDpVerifications.length > 0) { %>
+        <div class="overflow-x-auto rounded-xl border border-gray-100 mt-2">
+          <table class="w-full text-sm">
+            <thead class="bg-gradient-to-r from-blue-50 to-emerald-50">
+              <tr>
+                <th class="px-4 py-2 text-left font-semibold text-blue-800">Transaction</th>
+                <th class="px-4 py-2 text-left font-semibold text-blue-800">Customer</th>
+                <th class="px-4 py-2 text-left font-semibold text-blue-800">Affiliate</th>
+                <th class="px-4 py-2 text-right font-semibold text-blue-800">DP Amount</th>
+                <th class="px-4 py-2 text-center font-semibold text-blue-800">Days Pending</th>
+                <th class="px-4 py-2 text-center font-semibold text-blue-800">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% pendingDpVerifications.forEach(dp => { %>
+                <tr class="border-t hover:bg-blue-50/50 transition-colors">
+                  <td class="px-4 py-2"><%= dp.transaction_code %></td>
+                  <td class="px-4 py-2"><%= dp.customer_name %></td>
+                  <td class="px-4 py-2"><%= dp.affiliate_name || '-' %></td>
+                  <td class="px-4 py-2 text-right">Rp <%= Number(dp.dp_amount).toLocaleString('id-ID') %></td>
+                  <td class="px-4 py-2 text-center">
+                    <span class="<%= dp.days_pending > 3 ? 'text-red-600 font-semibold' : 'text-gray-600' %>">
+                      <%= dp.days_pending %> hari
+                    </span>
+                  </td>
+                  <td class="px-4 py-2 text-center">
+                    <a href="/finance/dp-verification/<%= dp.id %>" class="px-3 py-1 bg-yellow-500 text-white rounded hover:bg-yellow-600 text-xs">
+                      Review
+                    </a>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <p class="text-gray-500 text-sm">Tidak ada verifikasi DP pending</p>
+      <% } %>
+    </section>
+
+    <!-- Recent Withdrawals -->
+    <section class="bg-white rounded-2xl shadow-lg p-4 sm:p-6 mb-8 animate-fadeIn" style="animation-delay: 0.8s">
+      <div class="flex justify-between items-center mb-3">
+        <h2 class="font-semibold text-xl text-gray-800 flex items-center gap-2"><i class="fas fa-wallet text-purple-600"></i>Recent Withdrawals</h2>
+        <a href="/finance/withdrawals" class="text-sm text-blue-600 hover:underline">View All →</a>
+      </div>
+      <% if (recentWithdrawals.length > 0) { %>
+        <div class="overflow-x-auto rounded-xl border border-gray-100 mt-2">
+          <table class="w-full text-sm">
+            <thead class="bg-gradient-to-r from-blue-50 to-emerald-50">
+              <tr>
+                <th class="px-4 py-2 text-left font-semibold text-blue-800">Code</th>
+                <th class="px-4 py-2 text-left font-semibold text-blue-800">Affiliate</th>
+                <th class="px-4 py-2 text-right font-semibold text-blue-800">Amount</th>
+                <th class="px-4 py-2 text-center font-semibold text-blue-800">Status</th>
+                <th class="px-4 py-2 text-left font-semibold text-blue-800">Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% recentWithdrawals.forEach(wr => { %>
+                <tr class="border-t hover:bg-blue-50/50 transition-colors">
+                  <td class="px-4 py-2"><%= wr.code %></td>
+                  <td class="px-4 py-2">
+                    <div class="font-semibold"><%= wr.affiliate_name %></div>
+                    <div class="text-xs text-gray-500"><%= wr.bank_name %> - <%= wr.bank_account %></div>
+                  </td>
+                  <td class="px-4 py-2 text-right">Rp <%= Number(wr.amount).toLocaleString('id-ID') %></td>
+                  <td class="px-4 py-2 text-center">
+                    <span class="px-2 py-1 rounded text-xs
+                      <%= wr.status === 'completed' ? 'bg-green-100 text-green-700' :
+                          wr.status === 'processing' ? 'bg-blue-100 text-blue-700' :
+                          wr.status === 'pending' ? 'bg-yellow-100 text-yellow-700' :
+                          'bg-red-100 text-red-700' %>">
+                      <%= wr.status.toUpperCase() %>
+                    </span>
+                  </td>
+                  <td class="px-4 py-2"><%= new Date(wr.created_at).toLocaleDateString('id-ID') %></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <p class="text-gray-500 text-sm">Belum ada permintaan withdraw</p>
+      <% } %>
+    </section>
+
+    <!-- Recent Payout Batches -->
+    <section class="bg-white rounded-2xl shadow-lg p-4 sm:p-6 animate-fadeIn mb-8" style="animation-delay: 0.9s">
+      <div class="flex justify-between items-center mb-3">
+        <h2 class="font-semibold text-xl text-gray-800 flex items-center gap-2"><i class="fas fa-list-alt text-blue-600"></i>Recent Payout Batches</h2>
+        <a href="/finance/payout-batches" class="text-sm text-blue-600 hover:underline">View All →</a>
+      </div>
+      <% if (recentBatches.length > 0) { %>
+        <div class="overflow-x-auto rounded-xl border border-gray-100 mt-2">
+          <table class="w-full text-sm">
+            <thead class="bg-gradient-to-r from-blue-50 to-emerald-50">
+              <tr>
+                <th class="px-4 py-2 text-left font-semibold text-blue-800">Batch Code</th>
+                <th class="px-4 py-2 text-left font-semibold text-blue-800">Period</th>
+                <th class="px-4 py-2 text-right font-semibold text-blue-800">Total Amount</th>
+                <th class="px-4 py-2 text-center font-semibold text-blue-800">Affiliates</th>
+                <th class="px-4 py-2 text-center font-semibold text-blue-800">Status</th>
+                <th class="px-4 py-2 text-left font-semibold text-blue-800">Completed At</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% recentBatches.forEach(batch => { %>
+                <tr class="border-t hover:bg-blue-50/50 transition-colors">
+                  <td class="px-4 py-2"><%= batch.batch_code %></td>
+                  <td class="px-4 py-2"><%= batch.month %>/<%= batch.year %></td>
+                  <td class="px-4 py-2 text-right">Rp <%= Number(batch.total_amount).toLocaleString('id-ID') %></td>
+                  <td class="px-4 py-2 text-center"><%= batch.total_affiliates %></td>
+                  <td class="px-4 py-2 text-center">
+                    <span class="px-2 py-1 rounded text-xs
+                      <%= batch.status === 'completed' ? 'bg-green-100 text-green-700' :
+                          batch.status === 'processing' ? 'bg-blue-100 text-blue-700' :
+                          'bg-gray-100 text-gray-700' %>">
+                      <%= batch.status.toUpperCase() %>
+                    </span>
+                  </td>
+                  <td class="px-4 py-2">
+                    <%= batch.completed_at ? new Date(batch.completed_at).toLocaleDateString('id-ID') : '-' %>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <p class="text-gray-500 text-sm">Belum ada payout batch</p>
+      <% } %>
+    </section>
+  </main>
+
+  <script>
+    // Animasi untuk elemen yang masuk viewport
+    const observerOptions = { threshold: 0.1 };
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('animate-fadeIn');
+        }
+      });
+    }, observerOptions);
+    document.querySelectorAll('.animate-fadeIn').forEach(el => { observer.observe(el); });
+    document.querySelectorAll('.card-hover').forEach(card => {
+      card.addEventListener('mouseenter', function () { this.style.transform = 'translateY(-5px)'; });
+      card.addEventListener('mouseleave', function () { this.style.transform = 'translateY(0)'; });
+    });
+  </script>
+</body>
+</html>

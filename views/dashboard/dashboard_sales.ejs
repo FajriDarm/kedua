@@ -1,20 +1,480 @@
-<%- include('../navbar/navbar') %>
-<%- include('../sidebar/sales') %>
-<main class="flex-1 p-8 bg-gray-50 min-h-screen" style="padding-top:5.5rem; margin-left:16rem;">
-  <header class="flex items-center justify-between mb-6">
-    <h1 class="text-2xl font-bold">Sales Dashboard</h1>
-    <div class="text-sm text-gray-600">Overview & Approvals</div>
-  </header>
-  <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
-    <div class="bg-white p-4 rounded shadow">
-      Pending Approvals<br /><strong>18</strong>
-    </div>
-    <div class="bg-white p-4 rounded shadow">
-      Top Campaign<br /><strong>Campaign A</strong>
-    </div>
-  </section>
-  <section class="mt-6 bg-white p-4 rounded shadow">
-    <h2 class="font-semibold mb-3">Sales Analytics</h2>
-    <p>Grafik demo untuk performa campaign</p>
-  </section>
-</main>
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Sales - Affillink</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    ::-webkit-scrollbar {
+      width: 10px;
+      background: #e3f2fd;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(135deg, #1976D2 0%, #4CAF50 100%);
+      border-radius: 8px;
+    }
+
+    body {
+      scrollbar-color: #1976D2 #e3f2fd;
+      scrollbar-width: thin;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+    .gradient-bg {
+      background: linear-gradient(135deg, #1976D2 0%, #4CAF50 100%);
+    }
+
+    .gradient-blue {
+      background: linear-gradient(135deg, #1976D2 0%, #64B5F6 100%);
+    }
+
+    .gradient-light-blue {
+      background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%);
+    }
+
+    .animate-fadeIn {
+      animation: fadeIn 0.6s ease-out forwards;
+    }
+
+    .animate-slideInLeft {
+      animation: slideInLeft 0.5s ease-out forwards;
+    }
+
+    .card-hover {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .card-hover:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 20px 40px rgba(33, 150, 243, 0.15);
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes slideInLeft {
+      from {
+        opacity: 0;
+        transform: translateX(-30px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .sidebar {
+      position: fixed;
+      left: 0;
+      top: 0;
+      height: 100vh;
+      width: 16rem;
+      z-index: 40;
+    }
+
+    .main-content {
+      margin-left: 16rem;
+      padding-top: 5.5rem;
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+      }
+
+      .main-content {
+        margin-left: 0;
+        padding-top: 1rem;
+      }
+    }
+  </style>
+</head>
+
+<body class="bg-gray-50">
+  <%- include('../navbar/navbar') %>
+    <%- include('../sidebar/sales') %>
+      <main class="main-content p-4 sm:p-6 bg-gray-50 min-h-screen" style="padding-top:7.5rem;">
+        <div class="mb-8 animate-fadeIn">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-bold text-gray-800">Dashboard Sales</h1>
+              <p class="text-gray-600 mt-1 flex items-center gap-2 text-xs sm:text-base">
+                <i class="fas fa-chart-line text-blue-500"></i>
+                <span>Pantau dan kelola approval sales di sini</span>
+              </p>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="text-right">
+                <p class="text-xs sm:text-sm text-gray-500">Welcome back,</p>
+                <p class="font-semibold text-gray-800 text-xs sm:text-base">Sales <span
+                    class="text-blue-600">#SALES-001</span></p>
+              </div>
+              <div
+                class="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-blue rounded-full flex items-center justify-center text-white shadow-lg">
+                <i class="fas fa-user-tie"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <% if (typeof error !=='undefined' ) { %>
+          <div class="mb-6 bg-red-50 border-l-4 border-red-500 p-4 rounded-lg animate-slideInLeft">
+            <div class="flex items-center gap-3">
+              <i class="fas fa-exclamation-circle text-red-500 text-xl"></i>
+              <div>
+                <p class="font-medium text-red-800">Error</p>
+                <p class="text-red-600 text-sm mt-1">
+                  <%= error %>
+                </p>
+              </div>
+            </div>
+          </div>
+          <% } %>
+
+            <% if (alerts && alerts.length> 0) { %>
+              <% alerts.forEach(alert=> { %>
+                <div
+                  class="mb-4 px-4 py-3 rounded <%= alert.type === 'warning' ? 'bg-yellow-100 border border-yellow-400 text-yellow-700' : 'bg-blue-100 border-blue-400 text-blue-700' %>">
+                  <%= alert.message %>
+                </div>
+                <% }); %>
+                  <% } %>
+
+                    <!-- Stats Cards -->
+                    <section class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 mb-8">
+                      <div class="bg-white rounded-2xl shadow-lg p-6 card-hover animate-fadeIn"
+                        style="animation-delay: 0.1s">
+                        <div class="flex items-center justify-between mb-4">
+                          <div class="p-3 bg-gradient-to-br from-blue-100 to-blue-200 rounded-xl">
+                            <i class="fas fa-hourglass-half text-blue-600 text-xl"></i>
+                          </div>
+                          <div class="text-right">
+                            <div class="text-xs text-gray-500">Pending Reviews</div>
+                            <div class="text-sm font-semibold text-blue-600">Hari Ini</div>
+                          </div>
+                        </div>
+                        <h3 class="text-gray-500 text-sm mb-2">Pending Reviews</h3>
+                        <p class="text-2xl font-bold text-gray-800 mb-3">
+                          <%= stats.totalPendingReviews || 0 %>
+                        </p>
+                      </div>
+                      <div class="bg-white rounded-2xl shadow-lg p-6 card-hover animate-fadeIn"
+                        style="animation-delay: 0.2s">
+                        <div class="flex items-center justify-between mb-4">
+                          <div class="p-3 bg-gradient-to-br from-green-100 to-green-200 rounded-xl">
+                            <i class="fas fa-check-circle text-green-600 text-xl"></i>
+                          </div>
+                          <div class="text-right">
+                            <div class="text-xs text-gray-500">Approved Today</div>
+                            <div class="text-sm font-semibold text-green-600">Hari Ini</div>
+                          </div>
+                        </div>
+                        <h3 class="text-gray-500 text-sm mb-2">Approved Today</h3>
+                        <p class="text-2xl font-bold text-gray-800 mb-3">
+                          <%= stats.todayApproved || 0 %>
+                        </p>
+                      </div>
+                      <div class="bg-white rounded-2xl shadow-lg p-6 card-hover animate-fadeIn"
+                        style="animation-delay: 0.3s">
+                        <div class="flex items-center justify-between mb-4">
+                          <div class="p-3 bg-gradient-to-br from-yellow-100 to-yellow-200 rounded-xl">
+                            <i class="fas fa-search text-yellow-600 text-xl"></i>
+                          </div>
+                          <div class="text-right">
+                            <div class="text-xs text-gray-500">Reviewing Today</div>
+                            <div class="text-sm font-semibold text-yellow-600">Hari Ini</div>
+                          </div>
+                        </div>
+                        <h3 class="text-gray-500 text-sm mb-2">Reviewing Today</h3>
+                        <p class="text-2xl font-bold text-gray-800 mb-3">
+                          <%= stats.todayReviewing || 0 %>
+                        </p>
+                      </div>
+                      <div class="bg-white rounded-2xl shadow-lg p-6 card-hover animate-fadeIn"
+                        style="animation-delay: 0.4s">
+                        <div class="flex items-center justify-between mb-4">
+                          <div class="p-3 bg-gradient-to-br from-purple-100 to-purple-200 rounded-xl">
+                            <i class="fas fa-calendar-check text-purple-600 text-xl"></i>
+                          </div>
+                          <div class="text-right">
+                            <div class="text-xs text-gray-500">Monthly Approved</div>
+                            <div class="text-sm font-semibold text-purple-600">Bulan Ini</div>
+                          </div>
+                        </div>
+                        <h3 class="text-gray-500 text-sm mb-2">Monthly Approved</h3>
+                        <p class="text-2xl font-bold text-gray-800 mb-3">
+                          <%= stats.monthlyApproved || 0 %>
+                        </p>
+                      </div>
+                    </section>
+
+                    <!-- Pending Approvals by Stage -->
+                    <section class="bg-white rounded-2xl shadow-lg p-4 sm:p-6 mb-8 animate-fadeIn"
+                      style="animation-delay: 0.5s">
+                      <div class="flex flex-col md:flex-row md:items-center justify-between mb-6">
+                        <div>
+                          <h2 class="text-xl font-bold text-gray-800 flex items-center gap-2">
+                            <i class="fas fa-layer-group text-blue-600"></i>
+                            Pending Approvals by Stage
+                          </h2>
+                          <p class="text-sm text-gray-500 mt-1">Pantau approval berdasarkan tahap</p>
+                        </div>
+                      </div>
+                      <% if (pendingApprovals && pendingApprovals.length> 0) { %>
+                        <div class="overflow-x-auto rounded-xl border border-gray-100 mt-2">
+                          <table class="w-full min-w-full">
+                            <thead class="bg-gradient-to-r from-blue-50 to-emerald-50">
+                              <tr>
+                                <th class="py-4 px-6 text-left font-semibold text-blue-800">Stage</th>
+                                <th class="py-4 px-6 text-left font-semibold text-blue-800">Stage Name</th>
+                                <th class="py-4 px-6 text-left font-semibold text-blue-800">Count</th>
+                                <th class="py-4 px-6 text-left font-semibold text-blue-800">Total Amount</th>
+                              </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-100">
+                              <% pendingApprovals.forEach(stage=> { %>
+                                <tr class="hover:bg-blue-50/50 transition-colors">
+                                  <td class="py-4 px-6">Stage <%= stage.stage_number %>
+                                  </td>
+                                  <td class="py-4 px-6">
+                                    <%= stage.stage_name %>
+                                  </td>
+                                  <td class="py-4 px-6 font-semibold">
+                                    <%= stage.pending_count %>
+                                  </td>
+                                  <td class="py-4 px-6">Rp <%= Number(stage.total_amount).toLocaleString('id-ID') %>
+                                  </td>
+                                </tr>
+                                <% }); %>
+                            </tbody>
+                          </table>
+                        </div>
+                        <% } else { %>
+                          <p class="text-gray-500 text-sm">Tidak ada approval pending</p>
+                          <% } %>
+                    </section>
+
+                    <!-- Pending Reviews List -->
+                    <section class="bg-white rounded-2xl shadow-lg p-4 sm:p-6 mb-8 animate-fadeIn"
+                      style="animation-delay: 0.6s">
+                      <div class="flex flex-col md:flex-row md:items-center justify-between mb-6">
+                        <div>
+                          <h2 class="text-xl font-bold text-gray-800 flex items-center gap-2">
+                            <i class="fas fa-list-alt text-blue-600"></i>
+                            Pending Reviews (<%= pendingReviews.length %>)
+                          </h2>
+                          <p class="text-sm text-gray-500 mt-1">Daftar review yang menunggu persetujuan</p>
+                        </div>
+                      </div>
+                      <% if (pendingReviews && pendingReviews.length> 0) { %>
+                        <div class="overflow-x-auto rounded-xl border border-gray-100 mt-2">
+                          <table class="w-full min-w-full">
+                            <thead class="bg-gradient-to-r from-blue-50 to-emerald-50">
+                              <tr>
+                                <th class="py-4 px-6 text-left font-semibold text-blue-800">Transaction</th>
+                                <th class="py-4 px-6 text-left font-semibold text-blue-800">Affiliate</th>
+                                <th class="py-4 px-6 text-left font-semibold text-blue-800">Customer</th>
+                                <th class="py-4 px-6 text-left font-semibold text-blue-800">Stage</th>
+                                <th class="py-4 px-6 text-left font-semibold text-blue-800">Amount</th>
+                                <th class="py-4 px-6 text-left font-semibold text-blue-800">Days Pending</th>
+                                <th class="py-4 px-6 text-left font-semibold text-blue-800">Action</th>
+                              </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-100">
+                              <% pendingReviews.forEach(review=> { %>
+                                <tr class="hover:bg-blue-50/50 transition-colors">
+                                  <td class="py-4 px-6">
+                                    <div class="font-semibold">
+                                      <%= review.transaction_code %>
+                                    </div>
+                                    <div class="text-xs text-gray-500">
+                                      <%= new Date(review.commission_date).toLocaleDateString('id-ID') %>
+                                    </div>
+                                  </td>
+                                  <td class="py-4 px-6">
+                                    <div>
+                                      <%= review.affiliate_name %>
+                                    </div>
+                                    <div class="text-xs text-gray-500">
+                                      <%= review.affiliate_email %>
+                                    </div>
+                                  </td>
+                                  <td class="py-4 px-6">
+                                    <div>
+                                      <%= review.customer_name %>
+                                    </div>
+                                    <div class="text-xs text-gray-500">
+                                      <%= review.customer_phone || '-' %>
+                                    </div>
+                                  </td>
+                                  <td class="py-4 px-6">
+                                    <span class="px-2 py-1 text-xs rounded-full bg-blue-100 text-blue-800">
+                                      Stage <%= review.stage_number %>: <%= review.stage_name %>
+                                    </span>
+                                  </td>
+                                  <td class="py-4 px-6 font-semibold">Rp <%=
+                                      Number(review.amount).toLocaleString('id-ID') %>
+                                  </td>
+                                  <td class="py-4 px-6">
+                                    <span
+                                      class="px-2 py-1 text-xs rounded <%= review.days_pending > 5 ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-800' %>">
+                                      <%= review.days_pending %> days
+                                    </span>
+                                  </td>
+                                  <td class="py-4 px-6">
+                                    <button onclick="reviewCommission(<%= review.commission_id %>)"
+                                      class="px-3 py-1 bg-blue-600 text-white text-xs rounded hover:bg-blue-700">
+                                      Review
+                                    </button>
+                                  </td>
+                                </tr>
+                                <% }); %>
+                            </tbody>
+                          </table>
+                        </div>
+                        <% } else { %>
+                          <p class="text-gray-500 text-sm">Tidak ada review pending</p>
+                          <% } %>
+                    </section>
+
+                    <!-- Top Affiliates -->
+                    <section class="bg-white rounded-2xl shadow-lg p-4 sm:p-6 mb-8 animate-fadeIn"
+                      style="animation-delay: 0.7s">
+                      <div class="flex flex-col md:flex-row md:items-center justify-between mb-6">
+                        <div>
+                          <h2 class="text-xl font-bold text-gray-800 flex items-center gap-2">
+                            <i class="fas fa-trophy text-yellow-500"></i>
+                            Top Performing Affiliates
+                          </h2>
+                          <p class="text-sm text-gray-500 mt-1">Affiliate dengan performa terbaik</p>
+                        </div>
+                      </div>
+                      <% if (topAffiliates && topAffiliates.length> 0) { %>
+                        <div class="overflow-x-auto rounded-xl border border-gray-100 mt-2">
+                          <table class="w-full min-w-full">
+                            <thead class="bg-gradient-to-r from-blue-50 to-emerald-50">
+                              <tr>
+                                <th class="py-4 px-6 text-left font-semibold text-blue-800">Affiliate</th>
+                                <th class="py-4 px-6 text-left font-semibold text-blue-800">Email</th>
+                                <th class="py-4 px-6 text-left font-semibold text-blue-800">Transactions</th>
+                                <th class="py-4 px-6 text-left font-semibold text-blue-800">Approved Stages</th>
+                                <th class="py-4 px-6 text-left font-semibold text-blue-800">Pending Reviews</th>
+                                <th class="py-4 px-6 text-left font-semibold text-blue-800">Total Commission</th>
+                              </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-100">
+                              <% topAffiliates.forEach((affiliate, index)=> { %>
+                                <tr class="hover:bg-blue-50/50 transition-colors">
+                                  <td class="py-4 px-6 font-semibold">
+                                    #<%= index + 1 %>
+                                      <%= affiliate.name %>
+                                  </td>
+                                  <td class="py-4 px-6 text-gray-600">
+                                    <%= affiliate.email %>
+                                  </td>
+                                  <td class="py-4 px-6">
+                                    <%= affiliate.total_transactions %>
+                                  </td>
+                                  <td class="py-4 px-6"><span class="text-green-600 font-semibold">
+                                      <%= affiliate.approved_stages %>
+                                    </span></td>
+                                  <td class="py-4 px-6"><span class="text-yellow-600">
+                                      <%= affiliate.pending_reviews %>
+                                    </span></td>
+                                  <td class="py-4 px-6 font-semibold text-green-700">Rp <%=
+                                      Number(affiliate.total_commission).toLocaleString('id-ID') %>
+                                  </td>
+                                </tr>
+                                <% }); %>
+                            </tbody>
+                          </table>
+                        </div>
+                        <% } else { %>
+                          <p class="text-gray-500 text-sm">Belum ada data affiliate</p>
+                          <% } %>
+                    </section>
+
+
+                    <!-- Monthly Statistics -->
+                    <section class="bg-white rounded-2xl shadow-lg p-4 sm:p-6 animate-fadeIn"
+                      style="animation-delay: 0.8s">
+                      <div class="flex flex-col md:flex-row md:items-center justify-between mb-6">
+                        <div>
+                          <h2 class="text-xl font-bold text-gray-800 flex items-center gap-2">
+                            <i class="fas fa-calendar-alt text-blue-600"></i>
+                            Monthly Statistics (Last 30 Days)
+                          </h2>
+                          <p class="text-sm text-gray-500 mt-1">Statistik bulanan approval dan komisi</p>
+                        </div>
+                      </div>
+                      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <div class="border rounded p-3">
+                          <div class="text-xs text-gray-600">Total Approved</div>
+                          <div class="text-xl font-bold text-green-600">
+                            <%= stats.monthlyApproved || 0 %>
+                          </div>
+                        </div>
+                        <div class="border rounded p-3">
+                          <div class="text-xs text-gray-600">Total Rejected</div>
+                          <div class="text-xl font-bold text-red-600">
+                            <%= stats.monthlyRejected || 0 %>
+                          </div>
+                        </div>
+                        <div class="border rounded p-3">
+                          <div class="text-xs text-gray-600">Approved Amount</div>
+                          <div class="text-xl font-bold text-green-700">Rp <%= Number(stats.approvedAmount ||
+                              0).toLocaleString('id-ID') %>
+                          </div>
+                        </div>
+                        <div class="border rounded p-3">
+                          <div class="text-xs text-gray-600">Rejected Amount</div>
+                          <div class="text-xl font-bold text-red-700">Rp <%= Number(stats.rejectedAmount ||
+                              0).toLocaleString('id-ID') %>
+                          </div>
+                        </div>
+                      </div>
+                    </section>
+
+                    <!-- Quick Stats Footer dihapus sesuai permintaan -->
+      </main>
+
+      <script>
+        // Animasi untuk elemen yang masuk viewport
+        const observerOptions = { threshold: 0.1 };
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('animate-fadeIn');
+            }
+          });
+        }, observerOptions);
+        document.querySelectorAll('.animate-fadeIn').forEach(el => { observer.observe(el); });
+        document.querySelectorAll('.card-hover').forEach(card => {
+          card.addEventListener('mouseenter', function () { this.style.transform = 'translateY(-5px)'; });
+          card.addEventListener('mouseleave', function () { this.style.transform = 'translateY(0)'; });
+        });
+        function reviewCommission(commissionId) {
+          alert('Review functionality for commission ID: ' + commissionId + '\n\nThis will open a review modal or redirect to a detailed review page.');
+        }
+      </script>
+</body>
+
+</html>

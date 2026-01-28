@@ -1,0 +1,209 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notifikasi Pending Approval - Affillink</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    ::-webkit-scrollbar { width: 10px; background: #e3f2fd; }
+    ::-webkit-scrollbar-thumb { background: linear-gradient(135deg, #1976D2 0%, #4CAF50 100%); border-radius: 8px; }
+    body { scrollbar-color: #1976D2 #e3f2fd; scrollbar-width: thin; font-family: 'Poppins', sans-serif; }
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+    .gradient-bg { background: linear-gradient(135deg, #1976D2 0%, #4CAF50 100%); }
+    .gradient-blue { background: linear-gradient(135deg, #1976D2 0%, #64B5F6 100%); }
+    .gradient-light-blue { background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%); }
+    .animate-fadeIn { animation: fadeIn 0.6s ease-out forwards; }
+    .animate-slideInLeft { animation: slideInLeft 0.5s ease-out forwards; }
+    .card-hover { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+    .card-hover:hover { transform: translateY(-5px); box-shadow: 0 20px 40px rgba(33, 150, 243, 0.15); }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideInLeft { from { opacity: 0; transform: translateX(-30px); } to { opacity: 1; transform: translateX(0); } }
+    .sidebar { position: fixed; left: 0; top: 0; height: 100vh; width: 16rem; z-index: 40; }
+    .main-content { margin-left: 16rem; padding-top: 5.5rem; }
+    @media (max-width: 768px) { .sidebar { width: 100%; height: auto; position: relative; } .main-content { margin-left: 0; padding-top: 1rem; } }
+  </style>
+</head>
+<body class="bg-gray-50">
+  <%- include('../navbar/navbar') %>
+  <%- include('../sidebar/sales') %>
+  <main class="main-content p-4 sm:p-6 bg-gray-50 min-h-screen" style="padding-top:7.5rem;">
+    <div class="mb-8 animate-fadeIn">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-bold text-gray-800">Notifikasi Pending Approval</h1>
+          <p class="text-gray-600 mt-1 flex items-center gap-2 text-xs sm:text-base">
+            <i class="fas fa-bell text-orange-500"></i>
+            <span>Alert dan notifikasi untuk komisi yang perlu perhatian</span>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <% if (typeof error !== 'undefined') { %>
+      <div class="mb-6 bg-red-50 border-l-4 border-red-500 p-4 rounded-lg animate-slideInLeft">
+        <div class="flex items-center gap-3">
+          <i class="fas fa-exclamation-circle text-red-500 text-xl"></i>
+          <div>
+            <p class="font-medium text-red-800">Error</p>
+            <p class="text-red-600 text-sm mt-1">
+              <%= error %>
+            </p>
+          </div>
+        </div>
+      </div>
+    <% } %>
+
+    <!-- Stats Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 mb-8">
+      <div class="bg-white rounded-2xl shadow-lg p-6 card-hover animate-fadeIn" style="animation-delay: 0.1s">
+        <div class="flex items-center justify-between mb-4">
+          <div class="p-3 bg-gradient-to-br from-blue-100 to-blue-200 rounded-xl">
+            <i class="fas fa-bell text-blue-600 text-xl"></i>
+          </div>
+          <div class="text-right">
+            <div class="text-xs text-gray-500">Total Alerts</div>
+            <div class="text-sm font-semibold text-blue-600">All Time</div>
+          </div>
+        </div>
+        <h3 class="text-gray-500 text-sm mb-2">Total Alerts</h3>
+        <p class="text-2xl font-bold text-gray-800 mb-3">
+          <%= totalAlerts || 0 %>
+        </p>
+      </div>
+      <div class="bg-white rounded-2xl shadow-lg p-6 card-hover animate-fadeIn" style="animation-delay: 0.2s">
+        <div class="flex items-center justify-between mb-4">
+          <div class="p-3 bg-gradient-to-br from-red-100 to-red-200 rounded-xl">
+            <i class="fas fa-exclamation-circle text-red-600 text-xl"></i>
+          </div>
+          <div class="text-right">
+            <div class="text-xs text-gray-500">Expired (&gt;7 hari)</div>
+            <div class="text-sm font-semibold text-red-600">All Time</div>
+          </div>
+        </div>
+        <h3 class="text-gray-500 text-sm mb-2">Expired (&gt;7 hari)</h3>
+        <p class="text-2xl font-bold text-gray-800 mb-3">
+          <%= pendingAlerts.filter(a => a.alert_type.includes('Expired')).length %>
+        </p>
+      </div>
+      <div class="bg-white rounded-2xl shadow-lg p-6 card-hover animate-fadeIn" style="animation-delay: 0.3s">
+        <div class="flex items-center justify-between mb-4">
+          <div class="p-3 bg-gradient-to-br from-yellow-100 to-yellow-200 rounded-xl">
+            <i class="fas fa-exclamation-triangle text-yellow-600 text-xl"></i>
+          </div>
+          <div class="text-right">
+            <div class="text-xs text-gray-500">Urgent (&gt;5 hari)</div>
+            <div class="text-sm font-semibold text-yellow-600">All Time</div>
+          </div>
+        </div>
+        <h3 class="text-gray-500 text-sm mb-2">Urgent (&gt;5 hari)</h3>
+        <p class="text-2xl font-bold text-gray-800 mb-3">
+          <%= pendingAlerts.filter(a => a.alert_type.includes('Urgent')).length %>
+        </p>
+      </div>
+      <div class="bg-white rounded-2xl shadow-lg p-6 card-hover animate-fadeIn" style="animation-delay: 0.4s">
+        <div class="flex items-center justify-between mb-4">
+          <div class="p-3 bg-gradient-to-br from-orange-100 to-orange-200 rounded-xl">
+            <i class="fas fa-lock text-orange-600 text-xl"></i>
+          </div>
+          <div class="text-right">
+            <div class="text-xs text-gray-500">DP Not Verified</div>
+            <div class="text-sm font-semibold text-orange-600">All Time</div>
+          </div>
+        </div>
+        <h3 class="text-gray-500 text-sm mb-2">DP Not Verified</h3>
+        <p class="text-2xl font-bold text-gray-800 mb-3">
+          <%= pendingAlerts.filter(a => a.alert_type.includes('DP')).length %>
+        </p>
+      </div>
+    </section>
+
+    <!-- Alerts List -->
+    <section class="bg-white rounded-2xl shadow-lg p-4 sm:p-6 animate-fadeIn">
+      <div class="flex flex-col md:flex-row md:items-center justify-between mb-6">
+        <div>
+          <h2 class="text-xl font-bold text-gray-800 flex items-center gap-2">
+            <i class="fas fa-bell text-orange-600"></i>
+            Pending Approval Alerts
+          </h2>
+          <p class="text-sm text-gray-500 mt-1">Daftar notifikasi komisi yang perlu perhatian</p>
+        </div>
+      </div>
+      <% if (pendingAlerts && pendingAlerts.length > 0) { %>
+        <div class="divide-y divide-gray-200">
+          <% pendingAlerts.forEach((alert, index) => { %>
+            <div class="p-4 hover:bg-blue-50/50 transition-colors <%= index === 0 ? 'bg-red-50' : '' %>">
+              <div class="flex items-center justify-between">
+                <div class="flex-1">
+                  <div class="flex items-center gap-3 mb-2">
+                    <span class="px-3 py-1 text-xs rounded-full font-semibold
+                      <%= alert.alert_type.includes('DP') ? 'bg-orange-100 text-orange-800' : 
+                         alert.alert_type.includes('Expired') ? 'bg-red-100 text-red-800' : 
+                         alert.alert_type.includes('Urgent') ? 'bg-yellow-100 text-yellow-800' : 
+                         'bg-gray-100 text-gray-800' %>">
+                      <%= alert.alert_type %>
+                    </span>
+                    <span class="font-semibold text-gray-900"><%= alert.transaction_code %></span>
+                    <span class="text-sm">Stage <%= alert.stage_number %>: <%= alert.stage_name %></span>
+                  </div>
+                  <div class="text-sm text-gray-600">
+                    <span>Affiliate: <%= alert.affiliate_name %></span>
+                    <span class="mx-2">•</span>
+                    <span>Customer: <%= alert.customer_name %></span>
+                    <span class="mx-2">•</span>
+                    <span class="font-semibold">Rp <%= Number(alert.amount).toLocaleString('id-ID') %></span>
+                    <span class="mx-2">•</span>
+                    <span><%= alert.days_pending %> hari pending</span>
+                  </div>
+                </div>
+                <div class="flex gap-2">
+                  <% if (alert.alert_type.includes('DP')) { %>
+                    <button disabled class="px-3 py-1 bg-gray-400 text-white text-xs rounded cursor-not-allowed" title="Menunggu DP verification">
+                      <i class="fas fa-lock mr-1"></i>Locked
+                    </button>
+                  <% } else { %>
+                    <button onclick="viewDetails(<%= alert.commission_id %>)" 
+                            class="px-3 py-1 bg-blue-600 text-white text-xs rounded hover:bg-blue-700">
+                      <i class="fas fa-eye mr-1"></i>Review
+                    </button>
+                  <% } %>
+                </div>
+              </div>
+            </div>
+          <% }); %>
+        </div>
+      <% } else { %>
+        <div class="p-8 text-center text-gray-500">
+          <i class="fas fa-bell text-4xl mb-3 text-gray-300"></i>
+          <p>Tidak ada notifikasi pending</p>
+        </div>
+      <% } %>
+    </section>
+  </main>
+
+  <script>
+    // Animasi untuk elemen yang masuk viewport
+    const observerOptions = { threshold: 0.1 };
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('animate-fadeIn');
+        }
+      });
+    }, observerOptions);
+    document.querySelectorAll('.animate-fadeIn').forEach(el => { observer.observe(el); });
+    document.querySelectorAll('.card-hover').forEach(card => {
+      card.addEventListener('mouseenter', function () { this.style.transform = 'translateY(-5px)'; });
+      card.addEventListener('mouseleave', function () { this.style.transform = 'translateY(0)'; });
+    });
+  </script>
+</body>
+</html>
+
+<script>
+async function viewDetails(commissionId) {
+  window.location.href = '/sales/review#' + commissionId;
+}
+</script>

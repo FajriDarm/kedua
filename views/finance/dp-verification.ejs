@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verifikasi DP - Affillink</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    ::-webkit-scrollbar { width: 10px; background: #e3f2fd; }
+    ::-webkit-scrollbar-thumb { background: linear-gradient(135deg, #1976D2 0%, #4CAF50 100%); border-radius: 8px; }
+    body { scrollbar-color: #1976D2 #e3f2fd; scrollbar-width: thin; font-family: 'Poppins', sans-serif; }
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+    .gradient-bg { background: linear-gradient(135deg, #1976D2 0%, #4CAF50 100%); }
+    .gradient-blue { background: linear-gradient(135deg, #1976D2 0%, #64B5F6 100%); }
+    .gradient-light-blue { background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%); }
+    .animate-fadeIn { animation: fadeIn 0.6s ease-out forwards; }
+    .animate-slideInLeft { animation: slideInLeft 0.5s ease-out forwards; }
+    .card-hover { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+    .card-hover:hover { transform: translateY(-5px); box-shadow: 0 20px 40px rgba(33, 150, 243, 0.15); }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideInLeft { from { opacity: 0; transform: translateX(-30px); } to { opacity: 1; transform: translateX(0); } }
+    .sidebar { position: fixed; left: 0; top: 0; height: 100vh; width: 16rem; z-index: 40; }
+    .main-content { margin-left: 16rem; padding-top: 5.5rem; }
+    @media (max-width: 768px) { .sidebar { width: 100%; height: auto; position: relative; } .main-content { margin-left: 0; padding-top: 1rem; } }
+  </style>
+</head>
+<body class="bg-gray-50">
+  <%- include('../navbar/navbar') %>
+  <%- include('../sidebar/finance') %>
+  <main class="main-content p-4 sm:p-6 bg-gray-50 min-h-screen" style="padding-top:7.5rem;">
+    <div class="mb-8 animate-fadeIn">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-bold text-gray-800">Verifikasi DP</h1>
+          <p class="text-gray-600 mt-1 flex items-center gap-2 text-xs sm:text-base">
+            <i class="fas fa-receipt text-green-500"></i>
+            <span>Review dan verifikasi pembayaran DP customer</span>
+          </p>
+        </div>
+        <a href="/dashboard_finance" class="px-4 py-2 bg-gray-500 text-white rounded hover:bg-gray-600">← Kembali ke Dashboard</a>
+      </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 mb-8">
+      <div class="bg-white rounded-2xl shadow-lg p-6 card-hover animate-fadeIn" style="animation-delay: 0.1s">
+        <div class="flex items-center justify-between mb-4">
+          <div class="p-3 bg-gradient-to-br from-yellow-100 to-yellow-200 rounded-xl">
+            <i class="fas fa-hourglass-half text-yellow-600 text-xl"></i>
+          </div>
+          <div class="text-right">
+            <div class="text-xs text-gray-500">Total Pending</div>
+            <div class="text-sm font-semibold text-yellow-600">All Time</div>
+          </div>
+        </div>
+        <h3 class="text-gray-500 text-sm mb-2">Total Pending</h3>
+        <p class="text-2xl font-bold text-gray-800 mb-3"><%= stats.pending || 0 %></p>
+      </div>
+      <div class="bg-white rounded-2xl shadow-lg p-6 card-hover animate-fadeIn" style="animation-delay: 0.2s">
+        <div class="flex items-center justify-between mb-4">
+          <div class="p-3 bg-gradient-to-br from-green-100 to-green-200 rounded-xl">
+            <i class="fas fa-check-circle text-green-600 text-xl"></i>
+          </div>
+          <div class="text-right">
+            <div class="text-xs text-gray-500">Verified</div>
+            <div class="text-sm font-semibold text-green-600">All Time</div>
+          </div>
+        </div>
+        <h3 class="text-gray-500 text-sm mb-2">Verified</h3>
+        <p class="text-2xl font-bold text-gray-800 mb-3"><%= stats.verified || 0 %></p>
+      </div>
+      <div class="bg-white rounded-2xl shadow-lg p-6 card-hover animate-fadeIn" style="animation-delay: 0.3s">
+        <div class="flex items-center justify-between mb-4">
+          <div class="p-3 bg-gradient-to-br from-red-100 to-red-200 rounded-xl">
+            <i class="fas fa-times-circle text-red-600 text-xl"></i>
+          </div>
+          <div class="text-right">
+            <div class="text-xs text-gray-500">Rejected</div>
+            <div class="text-sm font-semibold text-red-600">All Time</div>
+          </div>
+        </div>
+        <h3 class="text-gray-500 text-sm mb-2">Rejected</h3>
+        <p class="text-2xl font-bold text-gray-800 mb-3"><%= stats.rejected || 0 %></p>
+      </div>
+      <div class="bg-white rounded-2xl shadow-lg p-6 card-hover animate-fadeIn" style="animation-delay: 0.4s">
+        <div class="flex items-center justify-between mb-4">
+          <div class="p-3 bg-gradient-to-br from-blue-100 to-blue-200 rounded-xl">
+            <i class="fas fa-wallet text-blue-600 text-xl"></i>
+          </div>
+          <div class="text-right">
+            <div class="text-xs text-gray-500">Total Amount (Pending)</div>
+            <div class="text-sm font-semibold text-blue-600">All Time</div>
+          </div>
+        </div>
+        <h3 class="text-gray-500 text-sm mb-2">Total Amount (Pending)</h3>
+        <p class="text-2xl font-bold text-gray-800 mb-3">Rp <%= Number(stats.pendingAmount || 0).toLocaleString('id-ID') %></p>
+      </div>
+    </section>
+
+    <!-- Pending Verifications List -->
+    <section class="bg-white rounded-2xl shadow-lg p-4 sm:p-6 animate-fadeIn">
+      <div class="flex flex-col md:flex-row md:items-center justify-between mb-6">
+        <div>
+          <h2 class="text-xl font-bold text-gray-800 flex items-center gap-2">
+            <i class="fas fa-list-alt text-blue-600"></i>
+            Daftar Verifikasi DP Pending
+          </h2>
+          <p class="text-sm text-gray-500 mt-1">Verifikasi pembayaran DP yang masih menunggu proses</p>
+        </div>
+      </div>
+      <% if (verifications && verifications.length > 0) { %>
+        <div class="overflow-x-auto rounded-xl border border-gray-100 mt-2">
+          <table class="w-full text-sm">
+            <thead class="bg-gradient-to-r from-blue-50 to-emerald-50">
+              <tr>
+                <th class="px-4 py-2 text-left font-semibold text-blue-800">Transaction</th>
+                <th class="px-4 py-2 text-left font-semibold text-blue-800">Customer</th>
+                <th class="px-4 py-2 text-left font-semibold text-blue-800">Affiliate</th>
+                <th class="px-4 py-2 text-right font-semibold text-blue-800">DP Amount</th>
+                <th class="px-4 py-2 text-center font-semibold text-blue-800">Bukti DP</th>
+                <th class="px-4 py-2 text-center font-semibold text-blue-800">Days Pending</th>
+                <th class="px-4 py-2 text-center font-semibold text-blue-800">Status</th>
+                <th class="px-4 py-2 text-center font-semibold text-blue-800">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% verifications.forEach(dv => { %>
+                <tr class="border-t hover:bg-blue-50/50 transition-colors">
+                  <td class="px-4 py-2">
+                    <div class="font-semibold"><%= dv.transaction_code %></div>
+                    <div class="text-xs text-gray-500">Total: Rp <%= Number(dv.transaction_amount).toLocaleString('id-ID') %></div>
+                  </td>
+                  <td class="px-4 py-2"><%= dv.customer_name %></td>
+                  <td class="px-4 py-2"><%= dv.affiliate_name || '-' %></td>
+                  <td class="px-4 py-2 text-right">Rp <%= Number(dv.dp_amount).toLocaleString('id-ID') %></td>
+                  <td class="px-4 py-2 text-center">
+                    <% if (dv.dp_proof_url) { %>
+                      <a href="<%= dv.dp_proof_url %>" target="_blank" class="text-blue-600 hover:underline">Lihat Bukti</a>
+                    <% } else { %>
+                      <span class="text-gray-400">-</span>
+                    <% } %>
+                  </td>
+                  <td class="px-4 py-2 text-center">
+                    <span class="<%= dv.days_pending > 3 ? 'text-red-600 font-semibold' : 'text-gray-600' %>"><%= dv.days_pending %> hari</span>
+                  </td>
+                  <td class="px-4 py-2 text-center">
+                    <span class="px-2 py-1 rounded text-xs
+                      <%= dv.status === 'verified' ? 'bg-green-100 text-green-700' :
+                          dv.status === 'rejected' ? 'bg-red-100 text-red-700' :
+                          'bg-yellow-100 text-yellow-700' %>">
+                      <%= dv.status.toUpperCase() %>
+                    </span>
+                  </td>
+                  <td class="px-4 py-2 text-center">
+                    <% if (dv.status === 'pending') { %>
+                      <button onclick="openVerifyModal(<%= dv.id %>, '<%= dv.transaction_code %>', <%= dv.dp_amount %>)"
+                              class="px-3 py-1 bg-yellow-500 text-white rounded hover:bg-yellow-600 text-xs">Review</button>
+                    <% } else { %>
+                      <span class="text-gray-400 text-xs">Completed</span>
+                    <% } %>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <div class="p-8 text-center text-gray-500">
+          <i class="fas fa-users text-4xl mb-3 text-gray-300"></i>
+          <p>Tidak ada verifikasi DP pending</p>
+        </div>
+      <% } %>
+    </section>
+
+    <!-- Verification Modal (unchanged, keep as is) -->
+    <!-- ...existing code... -->
+  </main>
+
+  <script>
+    // Animasi untuk elemen yang masuk viewport
+    const observerOptions = { threshold: 0.1 };
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('animate-fadeIn');
+        }
+      });
+    }, observerOptions);
+    document.querySelectorAll('.animate-fadeIn').forEach(el => { observer.observe(el); });
+    document.querySelectorAll('.card-hover').forEach(card => {
+      card.addEventListener('mouseenter', function () { this.style.transform = 'translateY(-5px)'; });
+      card.addEventListener('mouseleave', function () { this.style.transform = 'translateY(0)'; });
+    });
+  </script>
+</body>
+</html>

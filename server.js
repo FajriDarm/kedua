@@ -6,6 +6,8 @@ require('dotenv').config();
 
 const authRoutes = require('./routes/auth');
 const forgotPasswordRoutes = require('./routes/forgotPassword');
+const salesRoutes = require('./routes/sales');
+const financeRoutes = require('./routes/finance');
 
 
 const app = express();
@@ -136,14 +138,19 @@ const AdminController = require('./controllers/adminController');
 const KomisiController = require('./controllers/komisiController');
 const ApprovalController = require('./controllers/approvalController');
 const { ReportController, LogController } = require('./controllers/reportController');
+const { SalesPageController } = require('./controllers/salesController');
 
 app.get("/dashboard_admin", requireAuth, DashboardController.superAdminDashboard);
-app.get("/dashboard_sales", requireAuth, (req, res) => {
-  res.render("dashboard/dashboard_sales");
-});
-app.get("/dashboard_finance", requireAuth, (req, res) => {
-  res.render("dashboard/dashboard_finance");
-});
+app.get("/dashboard_sales", requireAuth, DashboardController.salesDashboard);
+app.get("/dashboard_finance", requireAuth, DashboardController.financeDashboard);
+
+// Sales pages
+app.get("/sales/review", requireAuth, SalesPageController.reviewPage);
+app.get("/sales/chat-customer", requireAuth, SalesPageController.chatCustomerPage);
+app.get("/sales/komisi", requireAuth, SalesPageController.komisiPage);
+app.get("/sales/affiliate", requireAuth, SalesPageController.affiliatePage);
+app.get("/sales/riwayat", requireAuth, SalesPageController.riwayatPage);
+app.get("/sales/notifikasi", requireAuth, SalesPageController.notifikasiPage);
 // Affiliate dashboard uses controller to fetch dynamic data
 app.get("/dashboard_affiliate", requireAuth, DashboardController.affiliateDashboard);
 app.get("/dashboard_default", requireAuth, (req, res) => {
@@ -221,6 +228,10 @@ app.get("/", (req, res) => {
 // API Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/forgot', forgotPasswordRoutes);
+
+// Sales routes - require authentication
+app.use('/api/sales', requireAuth, salesRoutes);
+app.use('/finance', requireAuth, financeRoutes);
 
 // Admin routes - require authentication
 const adminRoutes = require('./routes/admin');
