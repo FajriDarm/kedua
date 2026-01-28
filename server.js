@@ -265,6 +265,28 @@ app.get("/", (req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/forgot", forgotPasswordRoutes);
 
+// User routes (profile & settings) - require authentication
+app.get("/profile", requireAuth, (req, res) => {
+  // Forward to user controller
+  return UserController.getProfilePage(req, res);
+});
+
+app.get("/settings", requireAuth, (req, res) => {
+  // Forward to user controller
+  return UserController.getSettingsPage(req, res);
+});
+
+// Import UserController for direct route usage
+const UserController = require("./controllers/userController");
+
+// User API routes (form submissions)
+app.put("/profile", requireAuth, UserController.updateProfile);
+app.post("/settings/change-password", requireAuth, UserController.changePassword);
+
+// User data API (with Bearer token auth for AJAX)
+const { authMiddleware } = require("./middleware/authMiddleware");
+app.get("/api/profile", authMiddleware, UserController.getProfileData);
+
 // Admin routes - require authentication
 const adminRoutes = require("./routes/admin");
 app.use("/api/admin", requireAuth, adminRoutes);

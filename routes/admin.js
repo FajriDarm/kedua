@@ -215,14 +215,16 @@ router.get('/recent-transactions', requireAdmin, async (req, res) => {
 // GET /api/admin/users - Get all users with filtering
 router.get('/users', requireAdmin, async (req, res) => {
   try {
-    const { role, status, limit = 50, offset = 0 } = req.query;
+    const { role, status, search, limit = 50, offset = 0 } = req.query;
 
     let query = `
       SELECT u.id, u.name, u.email, u.phone, u.status, u.created_at,
-             r.name as role, r.display_name as role_name,
-             u.commission_rate, u.total_commission, u.total_withdrawn
+             r.id as role_id, r.name as role, r.display_name as role_name,
+             u.commission_rate, u.total_commission, u.total_withdrawn,
+             s.name as sales_name, u.bank_name, u.bank_account, u.bank_account_name, u.sales_id
       FROM users u
       JOIN roles r ON u.role_id = r.id
+      LEFT JOIN users s ON u.sales_id = s.id
       WHERE 1=1
     `;
     const params = [];
@@ -235,6 +237,12 @@ router.get('/users', requireAdmin, async (req, res) => {
     if (status) {
       query += ' AND u.status = ?';
       params.push(status);
+    }
+
+    if (search) {
+      query += ' AND (u.name LIKE ? OR u.email LIKE ? OR u.phone LIKE ?)';
+      const searchTerm = `%${search}%`;
+      params.push(searchTerm, searchTerm, searchTerm);
     }
 
     query += ' ORDER BY u.created_at DESC LIMIT ? OFFSET ?';
@@ -254,10 +262,16 @@ router.get('/users', requireAdmin, async (req, res) => {
       countQuery += ' AND u.status = ?';
       countParams.push(status);
     }
+    if (search) {
+      countQuery += ' AND (u.name LIKE ? OR u.email LIKE ? OR u.phone LIKE ?)';
+      const searchTerm = `%${search}%`;
+      countParams.push(searchTerm, searchTerm, searchTerm);
+    }
 
     const [countResult] = await pool.query(countQuery, countParams);
 
     res.json({
+      success: true,
       users,
       total: countResult[0].total,
       limit: parseInt(limit),
@@ -265,7 +279,228 @@ router.get('/users', requireAdmin, async (req, res) => {
     });
   } catch (error) {
     console.error('Error fetching users:', error);
-    res.status(500).json({ error: 'Failed to fetch users' });
+    res.status(500).json({ 
+      success: false,
+      error: 'Failed to fetch users' 
+    });
+  }
+});
+
+// GET /api/admin/users/:id - Get single user
+router.get('/users/:id', requireAdmin, async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const [users] = await pool.query(
+      `SELECT u.id, u.name, u.email, u.phone, u.status, u.created_at,
+              u.role_id, u.sales_id,
+              r.name as role, r.display_name as role_name,
+              u.commission_rate, u.total_commission, u.total_withdrawn,
+              u.bank_name, u.bank_account, u.bank_account_name,
+              s.name as sales_name
+       FROM users u
+       JOIN roles r ON u.role_id = r.id
+       LEFT JOIN users s ON u.sales_id = s.id
+       WHERE u.id = ?`,
+      [id]
+    );
+
+    if (users.length === 0) {
+      return res.status(404).json({ 
+        success: false,
+        error: 'User not found' 
+      });
+    }
+
+    res.json({
+      success: true,
+      user: users[0]
+    });
+  } catch (error) {
+    console.error('Error fetching user:', error);
+    res.status(500).json({ 
+      success: false,
+      error: 'Failed to fetch user' 
+    });
+  }
+});
+
+// GET /api/admin/users/role/:role - Get users by role
+router.get('/users/role/:role', requireAdmin, async (req, res) => {
+  try {
+    const { role } = req.params;
+
+    const [users] = await pool.query(
+      `SELECT u.id, u.name, u.email, u.phone, u.status
+       FROM users u
+       JOIN roles r ON u.role_id = r.id
+       WHERE r.name = ?
+       ORDER BY u.name ASC`,
+      [role]
+    );
+
+    res.json({
+      success: true,
+      users
+    });
+  } catch (error) {
+    console.error('Error fetching users by role:', error);
+    res.status(500).json({ 
+      success: false,
+      error: 'Failed to fetch users' 
+    });
+  }
+});
+
+// POST /api/admin/users - Create new user
+router.post('/users', requireAdmin, async (req, res) => {
+  try {
+    const { name, email, password, phone, role_id, sales_id, commission_rate, bank_name, bank_account, bank_account_name, status } = req.body;
+
+    // Validate required fields
+    if (!name || !email || !password || !role_id) {
+      return res.status(400).json({ 
+        success: false,
+        error: 'Name, email, password, and role are required' 
+      });
+    }
+
+    // Check if email already exists
+    const [existing] = await pool.query(
+      'SELECT id FROM users WHERE email = ?',
+      [email]
+    );
+
+    if (existing.length > 0) {
+      return res.status(400).json({ 
+        success: false,
+        error: 'Email already exists' 
+      });
+    }
+
+    // Hash password
+    const bcrypt = require('bcryptjs');
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    // Insert user
+    const [result] = await pool.query(
+      `INSERT INTO users (name, email, password, phone, role_id, sales_id, commission_rate, bank_name, bank_account, bank_account_name, status)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [name, email, hashedPassword, phone || null, role_id, sales_id || null, commission_rate || 0, bank_name || null, bank_account || null, bank_account_name || null, status || 'active']
+    );
+
+    res.status(201).json({
+      success: true,
+      message: 'User created successfully',
+      userId: result.insertId
+    });
+  } catch (error) {
+    console.error('Error creating user:', error);
+    res.status(500).json({ 
+      success: false,
+      error: 'Failed to create user' 
+    });
+  }
+});
+
+// PUT /api/admin/users/:id - Update user
+router.put('/users/:id', requireAdmin, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { name, email, phone, role_id, sales_id, commission_rate, bank_name, bank_account, bank_account_name, status } = req.body;
+
+    // Check if user exists
+    const [existing] = await pool.query('SELECT id FROM users WHERE id = ?', [id]);
+    if (existing.length === 0) {
+      return res.status(404).json({ 
+        success: false,
+        error: 'User not found' 
+      });
+    }
+
+    // Check if email already exists (excluding current user)
+    if (email) {
+      const [emailCheck] = await pool.query(
+        'SELECT id FROM users WHERE email = ? AND id != ?',
+        [email, id]
+      );
+
+      if (emailCheck.length > 0) {
+        return res.status(400).json({ 
+          success: false,
+          error: 'Email already exists' 
+        });
+      }
+    }
+
+    // Update user
+    await pool.query(
+      `UPDATE users
+       SET name = COALESCE(?, name),
+           email = COALESCE(?, email),
+           phone = COALESCE(?, phone),
+           role_id = COALESCE(?, role_id),
+           sales_id = ?,
+           commission_rate = COALESCE(?, commission_rate),
+           bank_name = COALESCE(?, bank_name),
+           bank_account = COALESCE(?, bank_account),
+           bank_account_name = COALESCE(?, bank_account_name),
+           status = COALESCE(?, status)
+       WHERE id = ?`,
+      [name, email, phone, role_id, sales_id, commission_rate, bank_name, bank_account, bank_account_name, status, id]
+    );
+
+    res.json({
+      success: true,
+      message: 'User updated successfully'
+    });
+  } catch (error) {
+    console.error('Error updating user:', error);
+    res.status(500).json({ 
+      success: false,
+      error: 'Failed to update user' 
+    });
+  }
+});
+
+// DELETE /api/admin/users/:id - Delete user
+router.delete('/users/:id', requireAdmin, async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    // Check if user exists
+    const [existing] = await pool.query('SELECT id, role_id FROM users WHERE id = ?', [id]);
+    if (existing.length === 0) {
+      return res.status(404).json({ 
+        success: false,
+        error: 'User not found' 
+      });
+    }
+
+    // Prevent deleting super admin
+    if (existing[0].role_id === 1) {
+      return res.status(403).json({ 
+        success: false,
+        error: 'Cannot delete super admin' 
+      });
+    }
+
+    // Soft delete (set status to inactive)
+    await pool.query(
+      'UPDATE users SET status = ? WHERE id = ?',
+      ['inactive', id]
+    );
+
+    res.json({
+      success: true,
+      message: 'User deleted successfully'
+    });
+  } catch (error) {
+    console.error('Error deleting user:', error);
+    res.status(500).json({ 
+      success: false,
+      error: 'Failed to delete user' 
+    });
   }
 });
 
@@ -275,7 +510,10 @@ router.put('/users/:id/status', requireAdmin, [
 ], async (req, res) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
-    return res.status(400).json({ errors: errors.array() });
+    return res.status(400).json({ 
+      success: false,
+      errors: errors.array() 
+    });
   }
 
   try {
@@ -288,13 +526,57 @@ router.put('/users/:id/status', requireAdmin, [
     );
 
     if (result.affectedRows === 0) {
-      return res.status(404).json({ error: 'User not found' });
+      return res.status(404).json({ 
+        success: false,
+        error: 'User not found' 
+      });
     }
 
-    res.json({ message: 'User status updated successfully' });
+    res.json({ 
+      success: true,
+      message: 'User status updated successfully' 
+    });
   } catch (error) {
     console.error('Error updating user status:', error);
-    res.status(500).json({ error: 'Failed to update user status' });
+    res.status(500).json({ 
+      success: false,
+      error: 'Failed to update user status' 
+    });
+  }
+});
+
+// POST /api/admin/users/:id/reset-password - Reset user password
+router.post('/users/:id/reset-password', requireAdmin, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { new_password } = req.body;
+
+    if (!new_password || new_password.length < 6) {
+      return res.status(400).json({ 
+        success: false,
+        error: 'Password must be at least 6 characters' 
+      });
+    }
+
+    // Hash new password
+    const bcrypt = require('bcryptjs');
+    const hashedPassword = await bcrypt.hash(new_password, 10);
+
+    await pool.query(
+      'UPDATE users SET password = ? WHERE id = ?',
+      [hashedPassword, id]
+    );
+
+    res.json({
+      success: true,
+      message: 'Password reset successfully'
+    });
+  } catch (error) {
+    console.error('Error resetting password:', error);
+    res.status(500).json({ 
+      success: false,
+      error: 'Failed to reset password' 
+    });
   }
 });
 
