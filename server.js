@@ -1,14 +1,12 @@
+const express = require("express");
+const cors = require("cors");
+const path = require("path");
+require("dotenv").config();
 
-const express = require('express');
-const cors = require('cors');
-const path = require('path');
-require('dotenv').config();
-
-const authRoutes = require('./routes/auth');
-const forgotPasswordRoutes = require('./routes/forgotPassword');
-const salesRoutes = require('./routes/sales');
-const financeRoutes = require('./routes/finance');
-
+const authRoutes = require("./routes/auth");
+const forgotPasswordRoutes = require("./routes/forgotPassword");
+const salesRoutes = require("./routes/sales");
+const financeRoutes = require("./routes/finance");
 
 const app = express();
 
@@ -16,9 +14,9 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 // Logout route: hapus cookie token dan redirect ke login
-app.post('/logout', (req, res) => {
-  res.clearCookie('token');
-  return res.redirect('/login');
+app.post("/logout", (req, res) => {
+  res.clearCookie("token");
+  return res.redirect("/login");
 });
 
 // Middleware
@@ -26,12 +24,18 @@ app.use(cors({ origin: true, credentials: true }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+// Expose current path to all views so sidebar can mark active links
+app.use((req, res, next) => {
+  res.locals.currentPath = req.path;
+  next();
+});
+
 // Serve static files
 app.use(express.static(path.join(__dirname, "public")));
 
 // Konfigurasi view engine EJS
-app.set('view engine', 'ejs');
-app.set('views', path.join(__dirname, 'views'));
+app.set("view engine", "ejs");
+app.set("views", path.join(__dirname, "views"));
 // Route untuk views pakai EJS
 const AuthController = require("./controllers/authController");
 const jwt = require("jsonwebtoken");
@@ -80,20 +84,22 @@ app.get("/register", (req, res) => {
 });
 
 // Forgot password page
-app.get('/forgot-password', (req, res) => {
-  res.render('forgot-password', { message: req.query.message, error: req.query.error });
-});
-
-// Halaman reset password (GET)
-app.get('/reset-password', (req, res) => {
-  res.render('reset-password', {
-    email: req.query.email || '',
-    token: req.query.token || '',
+app.get("/forgot-password", (req, res) => {
+  res.render("forgot-password", {
+    message: req.query.message,
     error: req.query.error,
-    success: req.query.success
   });
 });
 
+// Halaman reset password (GET)
+app.get("/reset-password", (req, res) => {
+  res.render("reset-password", {
+    email: req.query.email || "",
+    token: req.query.token || "",
+    error: req.query.error,
+    success: req.query.success,
+  });
+});
 
 // Form submission routes (HTML forms)
 // Middleware untuk cek token dari cookie dan redirect ke dashboard sesuai role (cookie parser configured above).
@@ -133,12 +139,13 @@ app.get("/dashboard", requireAuth, (req, res) => {
 });
 
 // Dashboard views
-const DashboardController = require('./controllers/dashboardController');
-const AdminController = require('./controllers/adminController');
-const KomisiController = require('./controllers/komisiController');
-const ApprovalController = require('./controllers/approvalController');
-const { ReportController, LogController } = require('./controllers/reportController');
-const { SalesPageController } = require('./controllers/salesController');
+const DashboardController = require("./controllers/dashboardController");
+const AdminController = require("./controllers/adminController");
+const KomisiController = require("./controllers/komisiController");
+const ApprovalController = require("./controllers/approvalController");
+const { ReportController, LogController } = require("./controllers/reportController");
+const { SalesPageController } = require("./controllers/salesController");
+const affiliateRoutes = require("./routes/affiliate");
 
 app.get("/dashboard_admin", requireAuth, DashboardController.superAdminDashboard);
 app.get("/dashboard_sales", requireAuth, DashboardController.salesDashboard);
@@ -152,11 +159,20 @@ app.get("/sales/affiliate", requireAuth, SalesPageController.affiliatePage);
 app.get("/sales/riwayat", requireAuth, SalesPageController.riwayatPage);
 app.get("/sales/notifikasi", requireAuth, SalesPageController.notifikasiPage);
 // Affiliate dashboard uses controller to fetch dynamic data
-app.get("/dashboard_affiliate", requireAuth, DashboardController.affiliateDashboard);
+app.get(
+  "/dashboard_affiliate",
+  requireAuth,
+  DashboardController.affiliateDashboard,
+);
 app.get("/dashboard_default", requireAuth, (req, res) => {
   res.render("dashboard/dashboard_default");
 });
 app.post("/register", AuthController.register);
+
+const { authorizeRole } = require("./middleware/authMiddleware");
+
+// Affiliate routes (protected + role-check)
+app.use("/affiliate", requireAuth, authorizeRole("affiliate"), affiliateRoutes);
 
 // Development-only preview routes (bypass auth) for quick testing
 if (process.env.NODE_ENV !== "production") {
@@ -175,48 +191,68 @@ if (process.env.NODE_ENV !== "production") {
 }
 
 // Handle form submit forgot password (HTML)
-app.post('/forgot-password', async (req, res) => {
+app.post("/forgot-password", async (req, res) => {
   try {
     const { email } = req.body;
-    if (!email) return res.render('forgot-password', { error: 'Email wajib diisi.' });
+    if (!email)
+      return res.render("forgot-password", { error: "Email wajib diisi." });
     // Panggil controller dan tangani response
     const fakeRes = {
       status: (code) => ({ json: (obj) => obj }),
-      json: (obj) => obj
+      json: (obj) => obj,
     };
-    const result = await forgotPasswordController.requestReset({ body: { email } }, fakeRes);
+    const result = await forgotPasswordController.requestReset(
+      { body: { email } },
+      fakeRes,
+    );
     if (result && result.message) {
-      return res.render('forgot-password', { message: result.message });
+      return res.render("forgot-password", { message: result.message });
     } else {
-      return res.render('forgot-password', { error: 'Terjadi kesalahan, coba lagi.' });
+      return res.render("forgot-password", {
+        error: "Terjadi kesalahan, coba lagi.",
+      });
     }
   } catch (err) {
-    return res.render('forgot-password', { error: 'Terjadi kesalahan, coba lagi.' });
+    return res.render("forgot-password", {
+      error: "Terjadi kesalahan, coba lagi.",
+    });
   }
 });
 
 // Handle form submit reset password (HTML)
-app.post('/reset-password', async (req, res) => {
+app.post("/reset-password", async (req, res) => {
   const { email, token, password, confirm } = req.body;
   // Pastikan email dan token selalu dikirim ke view
-  const viewData = { email: email || '', token: token || '' };
+  const viewData = { email: email || "", token: token || "" };
   if (!email || !token || !password || !confirm) {
-    return res.render('reset-password', { ...viewData, error: 'Semua field wajib diisi.' });
+    return res.render("reset-password", {
+      ...viewData,
+      error: "Semua field wajib diisi.",
+    });
   }
   if (password !== confirm) {
-    return res.render('reset-password', { ...viewData, error: 'Password dan konfirmasi tidak sama.' });
+    return res.render("reset-password", {
+      ...viewData,
+      error: "Password dan konfirmasi tidak sama.",
+    });
   }
   // Panggil controller
   const fakeRes = {
     status: (code) => ({ json: (obj) => obj }),
-    json: (obj) => obj
+    json: (obj) => obj,
   };
-  const result = await forgotPasswordController.resetPassword({ body: { email, token, password } }, fakeRes);
-  if (result && result.message && result.message.includes('success')) {
+  const result = await forgotPasswordController.resetPassword(
+    { body: { email, token, password } },
+    fakeRes,
+  );
+  if (result && result.message && result.message.includes("success")) {
     // Redirect ke login dengan pesan sukses
-    return res.redirect('/login?reset=success');
+    return res.redirect("/login?reset=success");
   } else {
-    return res.render('reset-password', { ...viewData, error: result && result.message ? result.message : 'Terjadi kesalahan.' });
+    return res.render("reset-password", {
+      ...viewData,
+      error: result && result.message ? result.message : "Terjadi kesalahan.",
+    });
   }
 });
 
@@ -226,16 +262,38 @@ app.get("/", (req, res) => {
 });
 
 // API Routes
-app.use('/api/auth', authRoutes);
-app.use('/api/forgot', forgotPasswordRoutes);
+app.use("/api/auth", authRoutes);
+app.use("/api/forgot", forgotPasswordRoutes);
+
+// User routes (profile & settings) - require authentication
+app.get("/profile", requireAuth, (req, res) => {
+  // Forward to user controller
+  return UserController.getProfilePage(req, res);
+});
+
+app.get("/settings", requireAuth, (req, res) => {
+  // Forward to user controller
+  return UserController.getSettingsPage(req, res);
+});
+
+// Import UserController for direct route usage
+const UserController = require("./controllers/userController");
+
+// User API routes (form submissions)
+app.put("/profile", requireAuth, UserController.updateProfile);
+app.post("/settings/change-password", requireAuth, UserController.changePassword);
+
+// User data API (with Bearer token auth for AJAX)
+const { authMiddleware } = require("./middleware/authMiddleware");
+app.get("/api/profile", authMiddleware, UserController.getProfileData);
 
 // Sales routes - require authentication
 app.use('/api/sales', requireAuth, salesRoutes);
 app.use('/finance', requireAuth, financeRoutes);
 
 // Admin routes - require authentication
-const adminRoutes = require('./routes/admin');
-app.use('/api/admin', requireAuth, adminRoutes);
+const adminRoutes = require("./routes/admin");
+app.use("/api/admin", requireAuth, adminRoutes);
 
 // Admin page routes
 app.get("/admin/users", requireAuth, AdminController.usersPage);
@@ -243,30 +301,102 @@ app.get("/admin/users/:id", requireAuth, AdminController.getUser);
 app.get("/admin/users/role/:role", requireAuth, AdminController.getUsersByRole);
 app.put("/api/admin/users/:id", requireAuth, AdminController.updateUser);
 app.delete("/api/admin/users/:id", requireAuth, AdminController.deleteUser);
-app.put("/api/admin/users/:id/status", requireAuth, AdminController.updateUserStatus);
-app.post("/api/admin/users/:id/reset-password", requireAuth, AdminController.resetPassword);
+app.put(
+  "/api/admin/users/:id/status",
+  requireAuth,
+  AdminController.updateUserStatus,
+);
+app.post(
+  "/api/admin/users/:id/reset-password",
+  requireAuth,
+  AdminController.resetPassword,
+);
 app.post("/api/admin/users", requireAuth, AdminController.createUser);
 
 // Komisi configuration routes
 app.get("/admin/komisi", requireAuth, KomisiController.komisiPage);
-app.get("/api/admin/commission-stages", requireAuth, KomisiController.getCommissionStages);
-app.get("/api/admin/commission-stages/:id", requireAuth, KomisiController.getCommissionStage);
-app.post("/api/admin/commission-stages", requireAuth, KomisiController.createCommissionStage);
-app.put("/api/admin/commission-stages/:id", requireAuth, KomisiController.updateCommissionStage);
-app.delete("/api/admin/commission-stages/:id", requireAuth, KomisiController.deleteCommissionStage);
-app.put("/api/admin/commission-stages/:id/toggle", requireAuth, KomisiController.toggleStageStatus);
-app.post("/api/admin/commission-stages/:id/recalculate", requireAuth, KomisiController.recalculateCommissions);
-app.get("/api/admin/commission-stats", requireAuth, KomisiController.getCommissionStats);
-app.get("/api/admin/commission-rules", requireAuth, KomisiController.getCommissionRules);
-app.put("/api/admin/commission-rules", requireAuth, KomisiController.updateCommissionRules);
+app.get(
+  "/api/admin/commission-stages",
+  requireAuth,
+  KomisiController.getCommissionStages,
+);
+app.get(
+  "/api/admin/commission-stages/:id",
+  requireAuth,
+  KomisiController.getCommissionStage,
+);
+app.post(
+  "/api/admin/commission-stages",
+  requireAuth,
+  KomisiController.createCommissionStage,
+);
+app.put(
+  "/api/admin/commission-stages/:id",
+  requireAuth,
+  KomisiController.updateCommissionStage,
+);
+app.delete(
+  "/api/admin/commission-stages/:id",
+  requireAuth,
+  KomisiController.deleteCommissionStage,
+);
+app.put(
+  "/api/admin/commission-stages/:id/toggle",
+  requireAuth,
+  KomisiController.toggleStageStatus,
+);
+app.post(
+  "/api/admin/commission-stages/:id/recalculate",
+  requireAuth,
+  KomisiController.recalculateCommissions,
+);
+app.get(
+  "/api/admin/commission-stats",
+  requireAuth,
+  KomisiController.getCommissionStats,
+);
+app.get(
+  "/api/admin/commission-rules",
+  requireAuth,
+  KomisiController.getCommissionRules,
+);
+app.put(
+  "/api/admin/commission-rules",
+  requireAuth,
+  KomisiController.updateCommissionRules,
+);
 
 // Approval batch routes
-app.get("/admin/approval-batch", requireAuth, ApprovalController.approvalBatchPage);
-app.post("/api/admin/payout-batches", requireAuth, ApprovalController.createPayoutBatch);
-app.post("/api/admin/payout-batches/:id/approve", requireAuth, ApprovalController.approvePayoutBatch);
-app.get("/api/admin/payout-batches/:id", requireAuth, ApprovalController.getBatchDetails);
-app.post("/api/admin/payout-batches/:id/process", requireAuth, ApprovalController.processBatch);
-app.post("/api/admin/payout-batches/:id/cancel", requireAuth, ApprovalController.cancelBatch);
+app.get(
+  "/admin/approval-batch",
+  requireAuth,
+  ApprovalController.approvalBatchPage,
+);
+app.post(
+  "/api/admin/payout-batches",
+  requireAuth,
+  ApprovalController.createPayoutBatch,
+);
+app.post(
+  "/api/admin/payout-batches/:id/approve",
+  requireAuth,
+  ApprovalController.approvePayoutBatch,
+);
+app.get(
+  "/api/admin/payout-batches/:id",
+  requireAuth,
+  ApprovalController.getBatchDetails,
+);
+app.post(
+  "/api/admin/payout-batches/:id/process",
+  requireAuth,
+  ApprovalController.processBatch,
+);
+app.post(
+  "/api/admin/payout-batches/:id/cancel",
+  requireAuth,
+  ApprovalController.cancelBatch,
+);
 
 // Laporan & Monitoring routes
 app.get("/admin/laporan", requireAuth, ReportController.laporanPage);

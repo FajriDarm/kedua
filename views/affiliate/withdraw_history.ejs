@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Riwayat Withdraw</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+    <%- include('../navbar/navbar') %>
+    <%- include('../sidebar/affiliate') %>
+
+    <main class="ml-64 pt-20 p-6">
+            <h1 class="text-2xl font-semibold mb-4">Riwayat Withdraw</h1>
+
+            <table class="min-w-full bg-white">
+                <thead>
+                    <tr>
+                        <th class="px-4 py-2">Kode Withdraw</th>
+                        <th class="px-4 py-2">Nominal</th>
+                        <th class="px-4 py-2">Status</th>
+                        <th class="px-4 py-2">Tanggal Proses</th>
+                        <th class="px-4 py-2">Alasan Reject</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% (withdraws || []).forEach(function(w){ %>
+                        <tr class="border-t">
+                            <td class="px-4 py-2"><%= w.code %></td>
+                            <td class="px-4 py-2"><%= w.amount %></td>
+                            <td class="px-4 py-2"><%= w.status %></td>
+                            <td class="px-4 py-2"><%= w.processed_at || w.created_at %></td>
+                            <td class="px-4 py-2"><%= w.rejection_reason || '-' %></td>
+                        </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+
+            <div class="mt-4 text-sm text-gray-600">Sumber data: withdraw_requests, payout_batches</div>
+    </main>
+</body>
+</html>
+</body>
+</html>
