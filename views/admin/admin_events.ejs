@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Setting - Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        ::-webkit-scrollbar {
+            width: 10px;
+            background: #e3f2fd;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+            border-radius: 8px;
+        }
+
+        body {
+            scrollbar-color: #059669 #e3f2fd;
+            scrollbar-width: thin;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+        }
+
+        .sidebar-item {
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+
+        .sidebar-item.active {
+            background: rgba(255, 255, 255, 0.2);
+            border-left: 4px solid white;
+        }
+
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .modal {
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+
+        .modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal.inactive {
+            opacity: 0;
+            visibility: hidden;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100">
+    <div class="flex h-screen">
+        <!-- Sidebar -->
+        <%- include('../Sidebar/superadmin') %>
+        <%- include('../navbar/navbar') %>
+
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col overflow-hidden md:ml-64 ml-0 pt-16">
+            <!-- Topbar -->
+            <nav class="bg-white shadow-sm px-6 py-4 flex justify-between items-center">
+                <div class="flex items-center gap-4">
+                    <h1 class="text-2xl font-bold text-gray-800">Event Setting</h1>
+                    <span class="text-sm text-gray-500">Kelola event promosi dengan harga coret & harga promo</span>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="text-sm text-gray-600">
+                        <i class="fas fa-user-circle mr-2"></i>
+                        Super Admin
+                    </div>
+                    <a href="/logout" class="text-red-500 hover:text-red-700">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </a>
+                </div>
+            </nav>
+
+            <!-- Main Content Area -->
+            <main class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-100 p-6">
+                <!-- Action Buttons -->
+                <div class="mb-6 flex gap-4">
+                    <button onclick="openCreateEventModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-lg flex items-center gap-2 transition-colors shadow-lg">
+                        <i class="fas fa-plus"></i>
+                        Buat Event Baru
+                    </button>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+                    <div class="bg-white rounded-lg shadow p-6 card-hover transition-all duration-300">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-500 text-sm">Total Events</p>
+                                <p class="text-2xl font-bold text-gray-800" id="totalEvents">0</p>
+                            </div>
+                            <div class="w-12 h-12 bg-emerald-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-calendar-alt text-emerald-600 text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-lg shadow p-6 card-hover transition-all duration-300">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-500 text-sm">Active Events</p>
+                                <p class="text-2xl font-bold text-emerald-600" id="activeEvents">0</p>
+                            </div>
+                            <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-check-circle text-green-600 text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-lg shadow p-6 card-hover transition-all duration-300">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-500 text-sm">Draft Events</p>
+                                <p class="text-2xl font-bold text-blue-600" id="draftEvents">0</p>
+                            </div>
+                            <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-edit text-blue-600 text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-lg shadow p-6 card-hover transition-all duration-300">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-500 text-sm">Expired Events</p>
+                                <p class="text-2xl font-bold text-red-600" id="expiredEvents">0</p>
+                            </div>
+                            <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-clock text-red-600 text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Events Table -->
+                <div class="bg-white rounded-lg shadow">
+                    <div class="p-6 border-b border-gray-200">
+                        <div class="flex justify-between items-center">
+                            <h2 class="text-xl font-semibold text-gray-800">Daftar Event</h2>
+                            <div class="flex gap-2">
+                                <select id="filterStatus" onchange="loadEvents()" class="border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                    <option value="">Semua Status</option>
+                                    <option value="draft">Draft</option>
+                                    <option value="active">Active</option>
+                                    <option value="expired">Expired</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Event</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Harga</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Periode</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="eventsTableBody" class="bg-white divide-y divide-gray-200">
+                                <!-- Data will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- Pagination -->
+                    <div class="p-6 border-t border-gray-200 flex justify-between items-center">
+                        <p class="text-sm text-gray-600" id="paginationInfo">Menampilkan 0 dari 0 events</p>
+                        <div class="flex gap-2">
+                            <button onclick="previousPage()" id="prevBtn" class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50">Previous</button>
+                            <button onclick="nextPage()" id="nextBtn" class="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 disabled:opacity-50">Next</button>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Create/Edit Event Modal -->
+    <div id="eventModal" class="modal inactive fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-2xl mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="p-6 border-b border-gray-200">
+                <h3 id="modalTitle" class="text-xl font-semibold text-gray-800">Buat Event Baru</h3>
+            </div>
+            <form id="eventForm" class="p-6 space-y-4">
+                <input type="hidden" id="eventId">
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Nama Event *</label>
+                    <input type="text" id="eventName" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="Contoh: Promo Tahun Baru">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Slug (URL)</label>
+                    <input type="text" id="eventSlug" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="promo-tahun-baru">
+                    <p class="text-xs text-gray-500 mt-1">Akan digenerate otomatis jika kosong</p>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Deskripsi</label>
+                    <textarea id="eventDescription" rows="3" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="Deskripsi event..."></textarea>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Harga Original (Coret) *</label>
+                        <input type="number" id="priceOriginal" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="1000000">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Harga Promo *</label>
+                        <input type="number" id="priceDiscount" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="750000">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Tanggal Mulai *</label>
+                        <input type="datetime-local" id="startDate" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Tanggal Selesai *</label>
+                        <input type="datetime-local" id="endDate" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Status</label>
+                    <select id="eventStatus" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <option value="draft">Draft</option>
+                        <option value="active">Active</option>
+                        <option value="expired">Expired</option>
+                    </select>
+                </div>
+
+                <div class="flex justify-end gap-3 pt-4 border-t">
+                    <button type="button" onclick="closeEventModal()" class="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Batal</button>
+                    <button type="submit" class="px-6 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let currentPage = 1;
+        const limit = 10;
+        let totalPages = 1;
+
+        // Load events on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadEvents();
+            loadStats();
+        });
+
+        // Load all events
+        async function loadEvents() {
+            const status = document.getElementById('filterStatus').value;
+
+            try {
+                const token = document.cookie.split('; ').find(row => row.startsWith('token='))?.split('=')[1];
+
+                console.log('🔍 Loading events with token:', token ? 'Found' : 'Not found');
+
+                const response = await fetch(`/api/events?page=${currentPage}&limit=${limit}${status ? '&status=' + status : ''}`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                console.log('📡 Response status:', response.status);
+
+                const data = await response.json();
+
+                console.log('📦 API Response:', data);
+
+                if (data.success) {
+                    console.log('✅ Events loaded:', data.data);
+                    displayEvents(data.data);
+                    totalPages = Math.ceil(data.pagination.total / limit);
+                    updatePagination(data.pagination);
+                } else {
+                    console.error('❌ Error loading events:', data.message);
+                    alert('Error: ' + data.message);
+                }
+            } catch (error) {
+                console.error('❌ Error:', error);
+                alert('Terjadi kesalahan saat memuat events: ' + error.message);
+            }
+        }
+
+        // Display events in table
+        function displayEvents(events) {
+            const tbody = document.getElementById('eventsTableBody');
+            tbody.innerHTML = '';
+
+            if (events.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="px-6 py-4 text-center text-gray-500">Tidak ada event</td></tr>';
+                return;
+            }
+
+            events.forEach(event => {
+                const row = document.createElement('tr');
+                row.className = 'hover:bg-gray-50';
+
+                const startDate = new Date(event.start_date).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+                const endDate = new Date(event.end_date).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+
+                const statusClass = {
+                    'active': 'bg-green-100 text-green-800',
+                    'draft': 'bg-blue-100 text-blue-800',
+                    'expired': 'bg-red-100 text-red-800'
+                }[event.status] || 'bg-gray-100 text-gray-800';
+
+                const discount = Math.round(((event.price_original - event.price_discount) / event.price_original) * 100);
+
+                row.innerHTML = `
+                    <td class="px-6 py-4">
+                        <div class="text-sm font-medium text-gray-900">${event.name}</div>
+                        <div class="text-sm text-gray-500">${event.slug || '-'}</div>
+                        ${event.description ? `<div class="text-xs text-gray-400 mt-1">${event.description.substring(0, 50)}...</div>` : ''}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm text-gray-500 line-through">Rp ${parseInt(event.price_original).toLocaleString('id-ID')}</div>
+                        <div class="text-lg font-bold text-emerald-600">Rp ${parseInt(event.price_discount).toLocaleString('id-ID')}</div>
+                        <div class="text-xs text-red-500">${discount}% OFF</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm text-gray-900">${startDate} - ${endDate}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${statusClass}">
+                            ${event.status.charAt(0).toUpperCase() + event.status.slice(1)}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <button onclick="editEvent('${event.id}')" class="text-blue-600 hover:text-blue-900 mr-3" title="Edit">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button onclick="deleteEvent('${event.id}')" class="text-red-600 hover:text-red-900" title="Delete">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+
+                tbody.appendChild(row);
+            });
+        }
+
+        // Load statistics
+        async function loadStats() {
+            try {
+                const token = document.cookie.split('; ').find(row => row.startsWith('token='))?.split('=')[1];
+
+                const response = await fetch('/api/events', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    const events = data.data;
+                    document.getElementById('totalEvents').textContent = events.length;
+                    document.getElementById('activeEvents').textContent = events.filter(e => e.status === 'active').length;
+                    document.getElementById('draftEvents').textContent = events.filter(e => e.status === 'draft').length;
+                    document.getElementById('expiredEvents').textContent = events.filter(e => e.status === 'expired').length;
+                }
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        // Update pagination
+        function updatePagination(pagination) {
+            document.getElementById('paginationInfo').textContent = `Menampilkan ${pagination.page} dari ${pagination.total} events`;
+            document.getElementById('prevBtn').disabled = currentPage === 1;
+            document.getElementById('nextBtn').disabled = currentPage >= totalPages;
+        }
+
+        // Pagination functions
+        function previousPage() {
+            if (currentPage > 1) {
+                currentPage--;
+                loadEvents();
+            }
+        }
+
+        function nextPage() {
+            if (currentPage < totalPages) {
+                currentPage++;
+                loadEvents();
+            }
+        }
+
+        // Open create event modal
+        function openCreateEventModal() {
+            document.getElementById('modalTitle').textContent = 'Buat Event Baru';
+            document.getElementById('eventForm').reset();
+            document.getElementById('eventId').value = '';
+            document.getElementById('eventModal').classList.remove('inactive');
+            document.getElementById('eventModal').classList.add('active');
+        }
+
+        // Close event modal
+        function closeEventModal() {
+            document.getElementById('eventModal').classList.add('inactive');
+            document.getElementById('eventModal').classList.remove('active');
+        }
+
+        // Edit event
+        async function editEvent(eventId) {
+            try {
+                const token = document.cookie.split('; ').find(row => row.startsWith('token='))?.split('=')[1];
+
+                const response = await fetch(`/api/events/${eventId}`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    const event = data.data;
+
+                    document.getElementById('modalTitle').textContent = 'Edit Event';
+                    document.getElementById('eventId').value = event.id;
+                    document.getElementById('eventName').value = event.name;
+                    document.getElementById('eventSlug').value = event.slug || '';
+                    document.getElementById('eventDescription').value = event.description || '';
+                    document.getElementById('priceOriginal').value = event.price_original;
+                    document.getElementById('priceDiscount').value = event.price_discount;
+                    document.getElementById('startDate').value = new Date(event.start_date).toISOString().slice(0, 16);
+                    document.getElementById('endDate').value = new Date(event.end_date).toISOString().slice(0, 16);
+                    document.getElementById('eventStatus').value = event.status;
+
+                    document.getElementById('eventModal').classList.remove('inactive');
+                    document.getElementById('eventModal').classList.add('active');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        // Delete event
+        async function deleteEvent(eventId) {
+            if (!confirm('Apakah Anda yakin ingin menghapus event ini?')) {
+                return;
+            }
+
+            try {
+                const token = document.cookie.split('; ').find(row => row.startsWith('token='))?.split('=')[1];
+
+                const response = await fetch(`/api/events/${eventId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    alert('Event berhasil dihapus');
+                    loadEvents();
+                    loadStats();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Terjadi kesalahan saat menghapus event');
+            }
+        }
+
+        // Handle form submission
+        document.getElementById('eventForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const eventId = document.getElementById('eventId').value;
+            const isEdit = !!eventId;
+
+            const formData = {
+                name: document.getElementById('eventName').value,
+                slug: document.getElementById('eventSlug').value,
+                description: document.getElementById('eventDescription').value,
+                price_original: document.getElementById('priceOriginal').value,
+                price_discount: document.getElementById('priceDiscount').value,
+                start_date: document.getElementById('startDate').value,
+                end_date: document.getElementById('endDate').value,
+                status: document.getElementById('eventStatus').value
+            };
+
+            try {
+                const token = document.cookie.split('; ').find(row => row.startsWith('token='))?.split('=')[1];
+
+                const url = isEdit ? `/api/events/${eventId}` : '/api/events';
+                const method = isEdit ? 'PUT' : 'POST';
+
+                const response = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    alert(isEdit ? 'Event berhasil diupdate' : 'Event berhasil dibuat');
+                    closeEventModal();
+                    loadEvents();
+                    loadStats();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Terjadi kesalahan saat menyimpan event');
+            }
+        });
+    </script>
+</body>
+</html>

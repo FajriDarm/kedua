@@ -417,6 +417,80 @@ CREATE TABLE `notifications` (
     INDEX idx_user_read (`user_id`, `read_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Notifikasi untuk setiap user';
 
+CREATE TABLE `events` (
+    `id` bigint(20) UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+    `name` varchar(255) NOT NULL,
+    `slug` varchar(255) NOT NULL UNIQUE,
+    `description` text NULL,
+
+    -- Harga promo
+    `price_original` decimal(12,2) NOT NULL COMMENT 'Harga coret',
+    `price_discount` decimal(12,2) NOT NULL COMMENT 'Harga promo',
+
+    -- Periode event
+    `start_date` datetime NOT NULL,
+    `end_date` datetime NOT NULL,
+
+    `status` enum('draft','active','expired') DEFAULT 'draft',
+    `created_by` bigint(20) UNSIGNED NOT NULL,
+
+    `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (`created_by`) REFERENCES `users`(`id`) ON DELETE RESTRICT,
+    INDEX idx_status (`status`),
+    INDEX idx_date (`start_date`, `end_date`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Event promo untuk affiliate';
+
+CREATE TABLE `event_affiliate_links` (
+    `id` bigint(20) UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+    `event_id` bigint(20) UNSIGNED NOT NULL,
+    `affiliate_id` bigint(20) UNSIGNED NOT NULL,
+
+    `ref_code` varchar(100) NOT NULL UNIQUE,
+    `total_clicks` int DEFAULT 0,
+    `total_conversions` int DEFAULT 0,
+
+    `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (`event_id`) REFERENCES `events`(`id`) ON DELETE CASCADE,
+    FOREIGN KEY (`affiliate_id`) REFERENCES `users`(`id`) ON DELETE CASCADE,
+
+    INDEX idx_event_affiliate (`event_id`, `affiliate_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Link affiliate berbasis event';
+
+CREATE TABLE `lp_leads` (
+    `id` bigint(20) UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+
+    `event_id` bigint(20) UNSIGNED NOT NULL,
+    `affiliate_id` bigint(20) UNSIGNED NULL,
+
+    -- Data customer dari LP
+    `name` varchar(255) NOT NULL,
+    `email` varchar(255) NOT NULL,
+    `phone` varchar(20) NULL,
+
+    -- Pembayaran
+    `payment_method` enum('transfer','payment_gateway') NOT NULL,
+    `payment_status` enum('pending','paid','failed') DEFAULT 'pending',
+    `payment_proof_url` varchar(500) NULL,
+
+    `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (`event_id`) REFERENCES `events`(`id`) ON DELETE CASCADE,
+    FOREIGN KEY (`affiliate_id`) REFERENCES `users`(`id`) ON DELETE SET NULL,
+
+    INDEX idx_event (`event_id`),
+    INDEX idx_affiliate (`affiliate_id`),
+    INDEX idx_payment_status (`payment_status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+COMMENT='Data customer yang submit form di landing page';
+
+ALTER TABLE `transactions`
+ADD COLUMN `event_id` bigint(20) UNSIGNED NULL AFTER `product_id`,
+ADD CONSTRAINT fk_transactions_event
+FOREIGN KEY (`event_id`) REFERENCES `events`(`id`) ON DELETE SET NULL;
+
 -- ============================================================================
 -- SEEDER DATA (OPTIONAL - Uncomment untuk jalankan)
 -- ============================================================================

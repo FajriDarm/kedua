@@ -8,7 +8,7 @@ const authMiddleware = (req, res, next) => {
   try {
     // Ambil token dari Authorization header
     const authHeader = req.headers.authorization;
-    
+
     if (!authHeader) {
       return res.status(401).json({
         success: false,
@@ -29,10 +29,65 @@ const authMiddleware = (req, res, next) => {
 
     // Verifikasi token
     const decoded = jwt.verify(token, process.env.JWT_SECRET || 'your-secret-key-change-in-production');
-    
+
     // Simpan data user ke req.user
     req.user = decoded;
-    
+
+    next();
+
+  } catch (error) {
+    if (error.name === 'TokenExpiredError') {
+      return res.status(401).json({
+        success: false,
+        message: 'Token sudah expired'
+      });
+    }
+
+    if (error.name === 'JsonWebTokenError') {
+      return res.status(401).json({
+        success: false,
+        message: 'Token invalid'
+      });
+    }
+
+    return res.status(401).json({
+      success: false,
+      message: 'Autentikasi gagal',
+      error: error.message
+    });
+  }
+};
+
+/**
+ * Protect Middleware
+ * Verifikasi token dari Authorization header atau cookie
+ */
+const protect = (req, res, next) => {
+  try {
+    let token;
+
+    // Cek dari Authorization header
+    if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
+      token = req.headers.authorization.split(' ')[1];
+    }
+    // Cek dari cookie (untuk web views)
+    else if (req.cookies && req.cookies.token) {
+      token = req.cookies.token;
+    }
+
+    if (!token) {
+      return res.status(401).json({
+        success: false,
+        message: 'Token tidak ditemukan'
+      });
+    }
+
+    // Verifikasi token
+    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'your-secret-key-change-in-production');
+
+    // Simpan data user ke req.user
+    req.user = decoded;
+
     next();
 
   } catch (error) {
@@ -82,4 +137,14 @@ const authorizeRole = (...allowedRoles) => {
   };
 };
 
-module.exports = { authMiddleware, authorizeRole };
+/**
+ * Alias untuk authorize
+ */
+const authorize = authorizeRole;
+
+module.exports = {
+  authMiddleware,
+  protect,
+  authorizeRole,
+  authorize
+};

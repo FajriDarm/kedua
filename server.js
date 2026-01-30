@@ -7,6 +7,7 @@ const authRoutes = require("./routes/auth");
 const forgotPasswordRoutes = require("./routes/forgotPassword");
 const salesRoutes = require("./routes/sales");
 const financeRoutes = require("./routes/finance");
+const eventRoutes = require("./routes/events");
 
 const app = express();
 
@@ -264,6 +265,7 @@ app.get("/", (req, res) => {
 // API Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/forgot", forgotPasswordRoutes);
+app.use("/api/events", eventRoutes);
 
 // User routes (profile & settings) - require authentication
 app.get("/profile", requireAuth, (req, res) => {
@@ -296,6 +298,11 @@ const adminRoutes = require("./routes/admin");
 app.use("/api/admin", requireAuth, adminRoutes);
 
 // Admin page routes
+app.get("/admin/events", requireAuth, (req, res) => {
+  res.render('admin/admin_events', {
+    currentRoute: 'events'
+  });
+});
 app.get("/admin/users", requireAuth, AdminController.usersPage);
 app.get("/admin/users/:id", requireAuth, AdminController.getUser);
 app.get("/admin/users/role/:role", requireAuth, AdminController.getUsersByRole);

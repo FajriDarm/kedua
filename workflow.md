@@ -234,3 +234,255 @@ END OF MONTH PAYOUT
 * Acuan API design
 * Pegangan frontend dashboard
 * SOP internal perusahaan
+
+# Workflow Sistem Affiliate + Event Promo
+
+Dokumen ini menjelaskan **alur lengkap sistem affiliate berbasis event promo** yang terintegrasi dengan **workflow 3 tahap verifikasi (Sales & Finance)**. Dokumen ini siap dijadikan **dokumentasi backend, acuan frontend, dan SOP internal**.
+
+---
+
+## 1. Gambaran Umum Sistem
+
+Sistem ini memungkinkan:
+
+* Super Admin membuat **event promosi** dengan harga coret & harga promo
+* Affiliate mempromosikan event melalui **link unik**
+* Sistem melakukan **tracking klik, transaksi, dan komisi**
+* Verifikasi dilakukan melalui **3 tahap approval**
+* Payout dilakukan secara **batch di akhir bulan**
+
+---
+
+## 2. Role & Tanggung Jawab
+
+### Super Admin
+
+* Membuat & mengatur event promosi
+* Menentukan harga awal (coret) dan harga promo
+* Mengelola produk & aturan komisi
+* Approval batch payout akhir bulan
+
+### Sales
+
+* Review intent customer (Tahap 1)
+* Approval komisi Tahap 1, 2, dan 3
+* Monitoring performa affiliate
+
+### Affiliate
+
+* Mempromosikan event melalui link unik
+* Melihat data klik & transaksi
+* Tracking status komisi
+* Mengajukan withdraw
+
+### Finance
+
+* Verifikasi pembayaran / bukti transfer
+* Proses payout affiliate
+* Rekonsiliasi keuangan
+
+---
+
+## 3. Alur Event Promo (Pricing & Landing Page)
+
+### 3.1 Pembuatan Event Promo
+
+Dilakukan oleh **Super Admin**:
+
+* Nama event
+* Produk
+* Harga awal (harga coret)
+* Harga promo (harga aktif)
+* Periode event
+* Status event (active / inactive)
+
+**Efek ke Landing Page (LP):**
+
+* Harga awal ditampilkan sebagai **harga coret**
+* Harga promo menjadi **harga utama**
+* Perubahan event langsung memengaruhi tampilan LP
+
+---
+
+## 4. Alur Affiliate Link & Tracking
+
+```
+Super Admin membuat Event
+        ↓
+Generate Affiliate Link
+        ↓
+Affiliate membagikan link
+        ↓
+Customer klik link
+        ↓
+Landing Page (Event Promo)
+```
+
+Data yang dicatat sistem:
+
+* Affiliate ID
+* Event / Product ID
+* Timestamp klik
+
+---
+
+## 5. Alur Customer Membeli / Berlangganan
+
+### 5.1 Proses di Landing Page
+
+Customer:
+
+* Melihat harga promo
+* Mengisi data (nama, email, no HP, dll)
+* Melakukan pembelian / berlangganan
+
+Sistem akan:
+
+* Menyimpan data ke tabel customer
+* Membuat transaksi baru
+* Mengaitkan transaksi ke affiliate
+
+Status awal transaksi:
+
+```
+status = pending
+```
+
+---
+
+## 6. Status Pembayaran Customer
+
+### 6.1 Transfer Manual
+
+```
+Customer transfer
+        ↓
+Upload bukti transfer
+        ↓
+Status transaksi: pending
+```
+
+### 6.2 Belum Upload Bukti
+
+```
+Tidak ada bukti transfer
+→ Status tetap pending
+```
+
+Komisi **belum bisa lanjut ke Tahap 2** sebelum diverifikasi Finance.
+
+---
+
+## 7. Workflow Verifikasi 3 Tahap
+
+### 7.1 Tahap 1 – Intent Customer (Chat / Form)
+
+```
+Customer menunjukkan intent
+        ↓
+Sales review (maks. 7 hari)
+        ├─ Tidak valid → EXPIRED
+        └─ Valid → APPROVED
+```
+
+Komisi Tahap 1:
+
+* stage_status = approved
+* commission_status = pending
+
+---
+
+### 7.2 Tahap 2 – Pembayaran / DP
+
+```
+Customer bayar / upload bukti
+        ↓
+Finance verifikasi
+        ├─ Tidak valid → REJECTED
+        └─ Valid → VERIFIED
+        ↓
+Sales approve Tahap 2
+```
+
+Catatan:
+
+* Sales **tidak bisa approve** sebelum Finance verifikasi
+* Komisi Tahap 2 tetap pending
+
+---
+
+### 7.3 Tahap 3 – Produk Aktif / Berlangganan Aktif
+
+```
+Produk aktif / layanan berjalan
+        ↓
+Sales final approve
+        ↓
+Transaksi = completed
+```
+
+Jika semua tahap approved:
+
+```
+commission_status → READY FOR WITHDRAW
+```
+
+---
+
+## 8. Dashboard Affiliate
+
+### 8.1 Tracking Klik & Transaksi
+
+* Data customer yang klik link
+* Status transaksi:
+
+  * pending
+  * verified
+  * completed
+
+### 8.2 Komisi
+
+```
+Tahap 1: Approved
+Tahap 2: Approved
+Tahap 3: Approved
+Total: Ready for Withdraw
+```
+
+---
+
+## 9. Withdraw & Payout Akhir Bulan
+
+```
+Affiliate request withdraw
+        ↓
+Finance kumpulkan data
+        ↓
+Sales cross-check
+        ↓
+Super Admin approve batch
+        ↓
+PAYOUT
+```
+
+Status akhir komisi:
+
+```
+PAID
+```
+
+---
+
+## 10. Kesimpulan
+
+* Sistem **transparan & aman**
+* Affiliate dapat tracking real-time
+* Sales sebagai quality gate
+* Finance fokus ke cashflow
+* Cocok untuk **Node.js + Express.js + REST API**
+
+Dokumen ini siap digunakan sebagai:
+
+* Dokumentasi backend
+* Acuan frontend
+* SOP internal perusahaan
